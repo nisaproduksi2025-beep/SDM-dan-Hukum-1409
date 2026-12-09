@@ -1,0 +1,1090 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dashboard Kepegawaian</title>
+<meta name="claude:search" content="Dashboard internal bagian SDM dan Hukum. Berisi Hall of Fame pegawai berprestasi per triwulan dengan foto, lembar perhitungan angka kredit dan estimasi kenaikan pangkat, tabel KJK pegawai yang dapat diedit, slide sosialisasi peraturan kepegawaian, daftar pegawai ala spreadsheet, tautan pengumpulan arsip Kipapp (SKP dan CKP), dan library tautan Drive. Tampilan lembar kerja dengan pita header hijau tua, ada login berdasarkan peran. Mirip sistem informasi kepegawaian atau HRIS kantor.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Konsep: kantor kepegawaian. Pita header hijau tua, lembar kerja putih bergaris tipis, aksen emas hanya untuk Hall of Fame. */
+:root{
+  --bg:#EDF1F2; --surface:#FFFFFF; --surface2:#F4F7F8; --line:#D5DEE1;
+  --fg:#13262C; --muted:#4D646C;
+  --head:#0C5A61; --head-ink:#FFFFFF;
+  --brand:#0C5A61; --brand-ink:#FFFFFF; --brand-soft:#D9ECEE;
+  --gold:#845300; --gold-soft:#FAEBC8;
+  --good:#17643C; --good-soft:#DAF0E3; --warn:#7A4E00; --warn-soft:#FAEAC6; --bad:#9E2626; --bad-soft:#F8DDDD;
+  --c1:#0C5A61; --c2:#2D5DA8; --c3:#A5610A; --c4:#6A4C9F; --c5:#5F727B;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1418; --surface:#122025; --surface2:#172A31; --line:#27404A;
+  --fg:#E3EEF0; --muted:#92AAB2;
+  --head:#123A41; --head-ink:#E8F2F3;
+  --brand:#4DB6BD; --brand-ink:#04242A; --brand-soft:#133940;
+  --gold:#E5B050; --gold-soft:#392D12;
+  --good:#62CC96; --good-soft:#123120; --warn:#E9B84F; --warn-soft:#3A2D0F; --bad:#F28C8C; --bad-soft:#3E1B1B;
+  --c1:#4DB6BD; --c2:#7DA6E8; --c3:#E0A24A; --c4:#B39CE6; --c5:#9DB0B8;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1418; --surface:#122025; --surface2:#172A31; --line:#27404A;
+  --fg:#E3EEF0; --muted:#92AAB2;
+  --head:#123A41; --head-ink:#E8F2F3;
+  --brand:#4DB6BD; --brand-ink:#04242A; --brand-soft:#133940;
+  --gold:#E5B050; --gold-soft:#392D12;
+  --good:#62CC96; --good-soft:#123120; --warn:#E9B84F; --warn-soft:#3A2D0F; --bad:#F28C8C; --bad-soft:#3E1B1B;
+  --c1:#4DB6BD; --c2:#7DA6E8; --c3:#E0A24A; --c4:#B39CE6; --c5:#9DB0B8;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head);z-index:40}
+h1,h2,h3,p{margin:0}
+.wrap{width:100%;max-width:1280px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--head);color:var(--head-ink)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding-block:12px 4px}
+.brandname{font-weight:800;font-size:19px;letter-spacing:-.01em;line-height:1.2}
+.sub{font-size:12px;opacity:.78}
+.userbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;font-size:13px}
+.who small{font-size:11.5px;opacity:.78}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:transparent;border:0;border-bottom:3px solid transparent;color:inherit;opacity:.74;padding:10px 14px;font:600 13.5px var(--font);cursor:pointer;white-space:nowrap}
+.tab:hover{opacity:1}
+.tab[aria-selected="true"]{opacity:1;border-bottom-color:var(--head-ink)}
+.tab:focus-visible,.btn:focus-visible,.thumb:focus-visible,.seg button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.top .tab:focus-visible,.top .btn:focus-visible{outline-color:var(--head-ink)}
+
+/* buttons, inputs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;border-radius:7px;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.pri:hover{filter:brightness(1.08);background:var(--brand)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.onhead{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:var(--head-ink)}
+.btn.onhead:hover{background:rgba(255,255,255,.24)}
+.btn[disabled]{opacity:.5;cursor:default}
+.in{width:100%;font:inherit;font-weight:400;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.in:focus{outline:2px solid var(--brand);outline-offset:-1px}
+textarea.in{resize:vertical;min-height:70px}
+
+/* page */
+main{padding-block:20px 56px}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:16px}
+.page-h h2{font-size:22px;font-weight:800;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
+.page-h p{color:var(--muted);margin-top:2px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools .in{width:230px;max-width:100%}
+.note{padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;border:1px solid var(--line);background:var(--surface)}
+.note.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.note.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.empty{border:1.5px dashed var(--line);border-radius:10px;padding:34px 20px;text-align:center;color:var(--muted);background:var(--surface)}
+.empty b{display:block;color:var(--fg);font-size:15px;margin-bottom:4px}
+.lock{max-width:520px;margin:40px auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.lock h2{font-size:20px;font-weight:800}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font:600 11.5px var(--font);white-space:nowrap;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.pill.good{background:var(--good-soft);color:var(--good);border-color:transparent}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.pill.gold{background:var(--gold-soft);color:var(--gold);border-color:transparent}
+.pill.brand{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.tag{font:600 10.5px var(--font);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:middle}
+
+/* hall of fame */
+.qbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.qbar select{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);max-width:100%}
+.seg button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--fg);padding:8px 14px;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.seg i{font-style:normal;opacity:.7;margin-left:5px;font-weight:500}
+.hof{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.hcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.hcard.first{grid-column:span 2;flex-direction:row}
+.hphoto{position:relative;aspect-ratio:4/5;background:var(--brand-soft);overflow:hidden;flex:none}
+.hcard.first .hphoto{width:46%;aspect-ratio:auto;min-height:300px}
+.hphoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800;color:var(--brand);letter-spacing:-.02em}
+.medal{position:absolute;left:10px;top:10px;z-index:2}
+.hbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.hbody h3{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.hcard.first .hbody h3{font-size:22px}
+.hmeta{color:var(--muted);font-size:13px}
+.hwhy{margin-top:4px;overflow-wrap:anywhere}
+.hact{display:flex;gap:6px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+@media (max-width:640px){.hcard.first{grid-column:auto;flex-direction:column}.hcard.first .hphoto{width:100%;aspect-ratio:4/5;min-height:0}}
+
+/* sheets */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:16px;overflow:hidden}
+.stat{padding:12px 16px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.scroller{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.sheet{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.sheet th{position:sticky;top:0;z-index:2;background:var(--surface2);text-align:left;font:700 11.5px var(--font);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sheet td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;background:var(--surface)}
+.sheet tr:last-child td{border-bottom:0}
+.sheet tbody tr:hover td{background:var(--surface2)}
+.sheet th:first-child,.sheet td:first-child{position:sticky;left:0;z-index:1;border-right:1px solid var(--line)}
+.sheet th:first-child{z-index:3}
+.sheet td.nw{white-space:nowrap}
+.sheet td b{font-weight:700}
+.prog{width:120px;height:6px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-bottom:4px}
+.prog i{display:block;height:100%;background:var(--brand)}
+.foot{margin-top:12px;color:var(--muted);font-size:12.5px;max-width:78ch}
+.rn{width:44px;text-align:right;color:var(--muted)}
+input.cell{display:block;width:100%;min-width:130px;border:0;background:transparent;color:inherit;font:inherit;padding:8px 12px}
+input.cell:focus{outline:2px solid var(--brand);outline-offset:-2px;background:var(--surface)}
+.sheet.grid td{padding:0}
+.sheet.grid td.rn{padding:9px 12px}
+.sheet.grid td.act{padding:4px 8px;white-space:nowrap}
+
+/* slides */
+.deck{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.thumbs{display:flex;flex-direction:column;gap:6px;max-height:72vh;overflow:auto;min-width:0}
+.thumb{display:flex;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 11px;cursor:pointer;color:var(--fg);font:inherit;width:100%}
+.thumb[aria-current="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.thumb .n{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:2px}
+.thumb .t{font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.stagebox{min-width:0}
+.stage{container-type:inline-size;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.slide{aspect-ratio:16/9;padding:5.5cqw 7cqw;display:flex;flex-direction:column;justify-content:center;gap:1.8cqw;position:relative;font-size:2.5cqw;line-height:1.45}
+.slide .kick{font-size:1.9cqw;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.slide h3{font-size:4.6cqw;font-weight:800;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+.slide ul{margin:0;padding-left:3cqw;display:flex;flex-direction:column;gap:1cqw}
+.slide p.ln{margin:0}
+.slide .pg{position:absolute;right:3cqw;bottom:2cqw;font-family:var(--mono);font-size:1.7cqw;opacity:.6}
+.slide .lk{align-self:flex-start;margin-top:1cqw;font-size:2cqw;font-weight:700;color:inherit}
+.slide.cover{background:var(--head);color:var(--head-ink);justify-content:flex-end;padding-bottom:9cqw}
+.slide.cover .kick{color:inherit;opacity:.78}
+.slide.cover h3{font-size:6.4cqw}
+.stage:fullscreen{display:flex;align-items:center;justify-content:center;border-radius:0;border:0}
+.stage:fullscreen .slide{width:100%}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ctrl .sp{flex:1}
+@media (max-width:820px){.deck{grid-template-columns:minmax(0,1fr)}.thumbs{max-height:none;flex-direction:row;overflow-x:auto;order:2}.thumb{width:200px;flex:none}}
+
+/* library */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:99px;padding:5px 13px;font:600 12.5px var(--font);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.libgrp{margin-bottom:22px}
+.libgrp h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.libitem{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:8px;flex-wrap:wrap}
+.libitem .tx{min-width:0;flex:1 1 280px}
+.libitem a.ti{font-weight:700;font-size:14.5px;color:var(--brand);text-decoration:none;overflow-wrap:anywhere}
+.libitem a.ti:hover{text-decoration:underline}
+.libitem .ds{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.libitem .dm{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.libitem .ac{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* timeline */
+.tl{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+.tl th,.tl td{border-bottom:1px solid var(--line);background:var(--surface)}
+.tl thead th{position:sticky;top:0;z-index:3;background:var(--surface2);font:700 11.5px var(--font);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:9px 2px;text-align:center}
+.tl thead th.nm{text-align:left;padding-left:12px;left:0;z-index:4}
+.tl td.nm{position:sticky;left:0;z-index:2;min-width:220px;max-width:300px;padding:8px 12px;border-right:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.tl tr.grp td{position:sticky;left:0;z-index:2;background:var(--brand-soft);color:var(--brand);font:800 11.5px var(--font);text-transform:uppercase;letter-spacing:.07em;padding:6px 12px}
+.tl th.m,.tl td.mc{width:48px;min-width:48px;text-align:center;padding:0}
+.tl th.cur{background:var(--brand);color:var(--brand-ink)}
+.tl td.cur{background:var(--surface2)}
+.tl td.ac{white-space:nowrap;padding:4px 8px}
+.tl th.sum,.tl td.sum{width:52px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;border-left:1px solid var(--line)}
+.tl tfoot td{background:var(--surface2);font-weight:800;border-top:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums;position:sticky;bottom:0;z-index:2}
+.tl tfoot td.nm{text-align:left;z-index:3}
+.cellbtn{appearance:none;border:0;background:transparent;padding:0;width:100%;height:34px;display:flex;align-items:center;justify-content:center;color:inherit}
+button.cellbtn{cursor:pointer}
+button.cellbtn:hover .tb{transform:scaleY(1.25)}
+button.cellbtn:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.tb{display:block;width:30px;height:12px;border-radius:99px;border:2px solid var(--c,var(--c1));background:transparent}
+.tb.done{background:var(--c,var(--c1))}
+.tb.late{border-color:var(--bad)}
+.dash{color:var(--line)}
+.t-bulanan{--c:var(--c1)}.t-triwulanan{--c:var(--c2)}.t-semesteran{--c:var(--c3)}.t-tahunan{--c:var(--c4)}.t-kejadian{--c:var(--c5)}
+.legend{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .sq{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.legend .tb{width:22px;height:10px;display:inline-block;--c:var(--fg)}
+.legend .tb.late{border-color:var(--bad)}
+.ket{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13px}
+.ket h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.ket p{margin:4px 0;overflow-wrap:anywhere}
+.fgrid .lbl{font-weight:600;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.fgrid .mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.fgrid .mgrid label{flex-direction:row;align-items:center;gap:5px;font-weight:600;font-size:12.5px;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer}
+
+/* tambahan */
+.tl.one th.m,.tl.one td.mc{width:auto;min-width:170px}
+.stl{font-style:normal;font-size:12px;font-weight:600;margin-left:8px}
+.pill.good{background:var(--good-soft);color:var(--good);border-color:transparent}.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.sheet td a{color:var(--brand);font-weight:600;overflow-wrap:anywhere}
+.sheet td{user-select:text}
+/* modal + toast */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(5,15,18,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.panel{width:100%;max-width:640px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;margin-block:auto}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.phead h3{font-size:17px;font-weight:800}
+.pbody{padding:18px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fgrid label,.stack label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:12.5px;color:var(--muted);min-width:0}
+.fgrid .full{grid-column:1/-1}
+.stack{display:flex;flex-direction:column;gap:12px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.prev{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:13px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.row2{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.acc{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.photo-prev{width:96px;aspect-ratio:4/5;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:var(--brand-soft)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:80;max-width:min(92vw,520px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+@media (max-width:520px){.fgrid .mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.fgrid{grid-template-columns:minmax(0,1fr)}.who{align-items:flex-start}.stat{border-right:0;border-bottom:1px solid var(--line)}.stat:last-child{border-bottom:0}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
+<div id="hdr"></div>
+<main class="wrap" id="view"><p class="muted">Memuat data…</p></main>
+<div id="modal" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const use=n=>(window.claude&&window.claude.use)?window.claude.use(n):Promise.resolve(null);
+
+/* ---------- konstanta ---------- */
+const SALT='sdmhukum-v1|';
+const H_WAKA='e6c54d95cd39c1df12b2037b963c26bd94683a772308866fe04ba13f49ecd400';
+const H_ANGGOTA='f7fe23007916502358e46b60b4207c3980c310757391d17bfa23592ec44c9c49';
+const TRI=['I','II','III','IV'];
+const GOL=['I/a','I/b','I/c','I/d','II/a','II/b','II/c','II/d','III/a','III/b','III/c','III/d','IV/a','IV/b','IV/c','IV/d','IV/e'];
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const TABS=[
+  {id:'hall',h:'hall-of-fame',t:'Hall of Fame'},
+  {id:'tl',h:'timeline',t:'Timeline'},
+  {id:'ak',h:'angka-kredit',t:'Angka Kredit'},
+  {id:'kjk',h:'kjk',t:'KJK Pegawai'},
+  {id:'peg',h:'daftar-pegawai',t:'Daftar Pegawai'},
+  {id:'kip',h:'kipapp',t:'Kipapp'},
+  {id:'slide',h:'peraturan',t:'Peraturan'},
+  {id:'lib',h:'library',t:'Library'}];
+const DEF_COLS=[{k:'nama',l:'Nama'},{k:'nip',l:'NIP'},{k:'jabatan',l:'Jabatan'},{k:'unit',l:'Unit kerja'},{k:'ket',l:'Keterangan'}];
+const KEYS=['prestasi','pegawai','kjk','slide','pustaka','akun','timeline','daftar','kipapp'];
+
+const S={
+  db:null,assets:null,canWrite:true,booted:false,slow:false,loadErr:null,
+  data:{prestasi:[],pegawai:[],kjk:[],slide:[],pustaka:[],akun:[],timeline:[],daftar:[],kipapp:[]},ready:{},
+  tl:{y:new Date().getFullYear(),init:false,m:0},pegQ:'',pegEdit:false,kipCfg:{folder:''},kipSig:'',kip:{v:0,y:new Date().getFullYear(),q:Math.floor(new Date().getMonth()/3)+1,f:''},
+  kjkCols:null,cfg:{periode:[4,10],masaMin:4},
+  me:null,tab:'hall',
+  hof:{y:new Date().getFullYear(),q:Math.floor(new Date().getMonth()/3)+1},
+  akQ:'',kjkQ:'',libQ:'',libCat:'',slideIdx:0,pending:false,focusCell:null
+};
+
+/* ---------- util ---------- */
+const canEdit=()=>!!S.me&&S.canWrite!==false;
+const isPim=()=>S.me&&S.me.role==='pimpinan';
+const roleLabel=r=>r==='pimpinan'?'Pimpinan (Ketua Tim / Waka)':'Anggota SDM dan Hukum';
+const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const fmtN=n=>Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:2});
+const okUrl=u=>/^https:\/\/[^\s]+$/i.test(u);
+const domain=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return ''}};
+const nextUrut=a=>Math.max(0,...a.map(x=>+x.urut||0))+1;
+const meta=()=>({diubah:new Date().toISOString(),oleh:(S.me&&(S.me.nama||S.me.nip))||''});
+function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},kind==='bad'?6000:3200)}
+const errMsg=e=>e&&e.code==='invalid_argument'?'Perubahan ditolak. Akun Claude Anda perlu akses Contributor atau Editor pada halaman ini.':e&&e.code==='quota_exceeded'?'Penyimpanan penuh. Hapus data yang tidak dipakai.':'Gagal menyimpan. Coba lagi sebentar lagi.';
+async function put(path,data,merge){
+  try{const r=S.db.doc(path);if(merge)await r.update(data);else await r.set(data);return true}
+  catch(e){toast(errMsg(e),'bad');return false}
+}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+/* ---------- tanggal & perhitungan angka kredit ---------- */
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const parseD=s=>{if(!s)return null;const [y,m,d]=String(s).split('-').map(Number);return(y&&m&&d)?new Date(y,m-1,d):null};
+const fmtD=d=>d?d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'—';
+const addM=(d,n)=>new Date(d.getFullYear(),d.getMonth()+n,d.getDate());
+function periodeAfter(d){
+  const ms=(S.cfg.periode&&S.cfg.periode.length?S.cfg.periode:[4,10]).slice().sort((a,b)=>a-b);
+  for(let y=d.getFullYear();y<=d.getFullYear()+2;y++)for(const m of ms){const c=new Date(y,m-1,1);if(c>=d)return c}
+  return null;
+}
+const monthsBetween=(a,b)=>{let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(0,m)};
+function hitung(p){
+  const today=day0(new Date());
+  const gi=GOL.indexOf(p.golongan),top=gi===GOL.length-1,next=(gi>=0&&!top)?GOL[gi+1]:null;
+  const tmt=parseD(p.tmtPangkat);
+  const need=+p.akDibutuhkan||0,cur=+p.akKumulatif||0,rate=+p.akPerTahun||0;
+  const minY=(p.masaMin===undefined||p.masaMin===''||p.masaMin===null)?S.cfg.masaMin:+p.masaMin;
+  const sisa=Math.max(0,need-cur);
+  let dAK=null;
+  if(need>0){if(sisa<=0)dAK=today;else if(rate>0)dAK=addM(today,Math.ceil(sisa/rate*12))}
+  const dMasa=tmt?addM(tmt,Math.round(minY*12)):null;
+  const earliest=(dAK&&dMasa)?(dAK>dMasa?dAK:dMasa):null;
+  const periode=earliest?periodeAfter(earliest<today?today:earliest):null;
+  const mon=periode?monthsBetween(today,periode):null;
+  let st;
+  if(top)st='tertinggi';
+  else if(!earliest)st='belum';
+  else if(earliest<=today)st='memenuhi';
+  else if(monthsBetween(today,earliest)<=6)st='segera';
+  else st='menunggu';
+  return{today,next,top,need,cur,sisa,dAK,dMasa,earliest,periode,mon,st,pct:need>0?Math.min(100,cur/need*100):0};
+}
+const ST={memenuhi:['Memenuhi syarat','good'],segera:['Dalam 6 bulan','warn'],menunggu:['Menunggu',''],belum:['Data belum lengkap',''],tertinggi:['Pangkat tertinggi','']};
+
+/* ---------- sesi login ---------- */
+function loadSession(){try{const s=sessionStorage.getItem('sdm-sesi');if(s)S.me=JSON.parse(s)}catch{}}
+function saveSession(){try{if(S.me)sessionStorage.setItem('sdm-sesi',JSON.stringify(S.me));else sessionStorage.removeItem('sdm-sesi')}catch{}}
+async function doLogin(nipRaw,pw){
+  const nip=String(nipRaw).replace(/\s+/g,'');
+  if(!nip||!pw)return'Isi NIP dan kata sandi.';
+  let h;try{h=await sha(pw)}catch{return'Peramban ini tidak mendukung proses masuk.'}
+  const hn=await sha(nip);
+  if(hn===H_WAKA&&h===H_WAKA){S.me={nip,nama:'Waka SDM dan Hukum',role:'pimpinan'}}
+  else{
+    const a=S.data.akun.find(x=>x.id===nip);
+    if(!a)return S.ready.akun||!S.db?'NIP atau kata sandi salah.':'Data akun belum selesai dimuat. Coba lagi sebentar.';
+    const ok=a.role==='pimpinan'?(pw===nip):(h===H_ANGGOTA);
+    if(!ok)return'NIP atau kata sandi salah.';
+    S.me={nip,nama:a.nama||nip,role:a.role==='pimpinan'?'pimpinan':'anggota'};
+  }
+  saveSession();return'';
+}
+
+/* ---------- langganan data ---------- */
+function sub(key){
+  const t=setTimeout(()=>{if(!S.ready[key]){S.slow=true;schedule()}},10000);
+  S.db.collection(key).onSnapshot(snap=>{
+    clearTimeout(t);S.ready[key]=true;
+    S.data[key]=snap.docs.map(d=>({id:d.id,...d.data()}));schedule();
+  },e=>{clearTimeout(t);S.loadErr=e&&e.code;S.ready[key]=true;schedule()});
+}
+function subCfg(){
+  S.db.doc('config/kipapp').onSnapshot(s=>{S.kipCfg=s.exists?{folder:'',...s.data()}:{folder:''};schedule()},()=>{});
+  S.db.doc('config/kjk').onSnapshot(s=>{S.kjkCols=s.exists&&Array.isArray(s.data().kolom)?s.data().kolom:null;schedule()},()=>{});
+  S.db.doc('config/ak').onSnapshot(s=>{
+    if(s.exists){const d=s.data();if(Array.isArray(d.periode)&&d.periode.length)S.cfg.periode=d.periode;if(typeof d.masaMin==='number')S.cfg.masaMin=d.masaMin}
+    schedule();
+  },()=>{});
+}
+let rafId=0;function schedule(){if(rafId)return;rafId=requestAnimationFrame(()=>{rafId=0;render()})}
+const loading=k=>!S.booted||(S.db&&!S.ready[k]);
+const cols=()=>S.kjkCols||DEF_COLS;
+
+/* ---------- header & banners ---------- */
+function renderHeader(){
+  const m=S.me;
+  $('#hdr').innerHTML=`<div class="top"><div class="wrap"><div class="bar">
+    <div><div class="brandname">Dashboard Kepegawaian</div><div class="sub">Bagian SDM dan Hukum</div></div>
+    <div class="userbox">${m?`<span class="who"><b>${esc(m.nama)}</b><small>${roleLabel(m.role)}</small></span>
+      ${isPim()?'<button class="btn sm onhead" data-act="akun">Kelola akun</button>':''}
+      <button class="btn sm onhead" data-act="logout">Keluar</button>`
+      :`<span class="who"><small>Mode lihat saja</small></span><button class="btn sm onhead" data-act="login">Masuk</button>`}</div></div>
+    <nav class="tabs" role="tablist" aria-label="Menu">${TABS.map(t=>`<button class="tab" role="tab" aria-selected="${S.tab===t.id}" data-act="tab" data-t="${t.id}">${t.t}</button>`).join('')}</nav></div></div>`;
+}
+function banners(){
+  let h='';
+  if(S.booted&&!S.db)h+='<div class="note bad">Data tidak dapat dimuat. Buka halaman ini dari akun Claude yang sudah diberi akses oleh pemilik.</div>';
+  else if(S.slow&&KEYS.some(k=>!S.ready[k]))h+='<div class="note warn">Data belum dapat dijangkau. Tampilan mungkin belum yang terbaru.</div>';
+  if(S.me&&S.canWrite===false)h+='<div class="note warn">Akun Claude Anda hanya dapat membaca halaman ini. Minta pemilik memberi akses Contributor agar perubahan dapat disimpan.</div>';
+  return h;
+}
+function lockView(what){
+  return`<div class="lock"><h2>Masuk untuk melihat ${esc(what)}</h2><p class="muted">Bagian ini memuat data pribadi pegawai. Masuk dengan NIP dan kata sandi akun SDM dan Hukum.</p><button class="btn pri" data-act="login">Masuk</button></div>`;
+}
+
+/* ---------- 1. Hall of Fame ---------- */
+const rk=p=>p.peringkat?+p.peringkat:99;
+const medal=p=>({1:['Terbaik I','gold'],2:['Terbaik II','brand'],3:['Terbaik III','brand']}[+p.peringkat]||['Berprestasi','brand']);
+function viewHall(){
+  const all=S.data.prestasi;
+  const years=[...new Set([...all.map(p=>+p.tahun),S.hof.y,new Date().getFullYear()])].filter(Boolean).sort((a,b)=>b-a);
+  const cnt=q=>all.filter(p=>+p.tahun===S.hof.y&&+p.tw===q).length;
+  const list=all.filter(p=>+p.tahun===S.hof.y&&+p.tw===S.hof.q).sort((a,b)=>rk(a)-rk(b)||String(a.nama).localeCompare(String(b.nama)));
+  let body;
+  if(loading('prestasi'))body='<p class="muted">Memuat data…</p>';
+  else if(!list.length)body=`<div class="empty"><b>Belum ada pegawai berprestasi di Triwulan ${TRI[S.hof.q-1]} ${S.hof.y}</b>${canEdit()?'Tambahkan lewat tombol di kanan atas.':'Anggota SDM dan Hukum dapat menambahkannya setelah masuk.'}</div>`;
+  else body=`<div class="hof">${list.map((p,i)=>hcard(p,i===0&&+p.peringkat===1)).join('')}</div>`;
+  return`<div class="page-h"><div><h2>Hall of Fame</h2><p>Pegawai berprestasi per triwulan</p></div>
+    ${canEdit()?'<button class="btn pri" data-act="hof-add">Tambah pegawai berprestasi</button>':''}</div>
+    <div class="qbar"><select class="in" id="hofy" aria-label="Tahun">${years.map(y=>`<option ${y===S.hof.y?'selected':''}>${y}</option>`).join('')}</select>
+    <div class="seg" role="group" aria-label="Triwulan">${[1,2,3,4].map(q=>`<button data-act="hof-q" data-q="${q}" aria-pressed="${S.hof.q===q}">Triwulan ${TRI[q-1]}<i>${cnt(q)||''}</i></button>`).join('')}</div></div>${body}`;
+}
+function hcard(p,first){
+  const [ml,mk]=medal(p);
+  const photo=p.fotoId?`<img src="/_blob/${esc(p.fotoId)}" alt="Foto ${esc(p.nama)}" data-ini="${esc(ini(p.nama))}" loading="lazy">`:`<div class="initials">${esc(ini(p.nama))}</div>`;
+  return`<article class="hcard${first?' first':''}"><div class="hphoto">${photo}<span class="pill ${mk} medal">${ml}</span></div>
+    <div class="hbody"><h3>${esc(p.nama)}${p.contoh?'<span class="tag">Contoh</span>':''}</h3>
+    <div class="hmeta">${esc([p.jabatan,p.unit].filter(Boolean).join(' · '))}${p.nip?`<div class="mono">${esc(p.nip)}</div>`:''}</div>
+    ${p.alasan?`<p class="hwhy">${esc(p.alasan)}</p>`:''}
+    ${canEdit()?`<div class="hact"><button class="btn sm" data-act="hof-edit" data-id="${esc(p.id)}">Ubah</button>${canEdit()?`<button class="btn sm danger" data-act="del" data-col="prestasi" data-id="${esc(p.id)}">Hapus</button>`:''}</div>`:''}</div></article>`;
+}
+function formPrestasi(p){
+  p=p||{tahun:S.hof.y,tw:S.hof.q};
+  const photoNote=S.assets?`<label>Foto (JPG atau PNG)<input class="in" type="file" name="foto" id="pf" accept="image/*"></label>`
+    :'<p class="muted" style="font-size:12.5px">Unggah foto membutuhkan akses Contributor atau Editor pada halaman ini.</p>';
+  openModal(p.id?'Ubah pegawai berprestasi':'Tambah pegawai berprestasi',`
+  <form data-form="prestasi" data-id="${esc(p.id||'')}" data-foto="${esc(p.fotoId||'')}"><div class="fgrid">
+    <label>Tahun<input class="in" name="tahun" type="number" min="2000" max="2100" value="${esc(p.tahun)}" required></label>
+    <label>Triwulan<select class="in" name="tw">${[1,2,3,4].map(q=>`<option value="${q}" ${+p.tw===q?'selected':''}>Triwulan ${TRI[q-1]}</option>`).join('')}</select></label>
+    <label class="full">Nama lengkap<input class="in" name="nama" value="${esc(p.nama)}" required></label>
+    <label>NIP<input class="in mono" name="nip" value="${esc(p.nip)}" inputmode="numeric"></label>
+    <label>Peringkat<select class="in" name="peringkat"><option value="">Tanpa peringkat</option>${[1,2,3].map(r=>`<option value="${r}" ${+p.peringkat===r?'selected':''}>Terbaik ${TRI[r-1]}</option>`).join('')}</select></label>
+    <label>Jabatan<input class="in" name="jabatan" value="${esc(p.jabatan)}"></label>
+    <label>Unit kerja<input class="in" name="unit" value="${esc(p.unit)}"></label>
+    <label class="full">Alasan penilaian<textarea class="in" name="alasan" rows="3">${esc(p.alasan)}</textarea></label>
+    <div class="full" style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap">
+      ${p.fotoId?`<img class="photo-prev" id="pprev" src="/_blob/${esc(p.fotoId)}" alt="Foto saat ini">`:'<img class="photo-prev" id="pprev" alt="" hidden>'}
+      <div style="flex:1;min-width:200px">${photoNote}</div></div></div>
+  <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+}
+async function shrink(file,max=900){
+  const bmp=await createImageBitmap(file);const r=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*r));c.height=Math.max(1,Math.round(bmp.height*r));
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.86));
+}
+async function savePrestasi(f){
+  const d=Object.fromEntries(new FormData(f));const old=S.data.prestasi.find(x=>x.id===f.dataset.id);
+  const id=f.dataset.id||S.db.collection('prestasi').doc().id;
+  let fotoId=f.dataset.foto||'';
+  const file=f.querySelector('#pf')&&f.querySelector('#pf').files[0];
+  if(file&&S.assets){
+    try{const blob=await shrink(file);const r=await S.assets.upload(blob,{type:'image/jpeg'});fotoId=r.id}
+    catch(e){toast('Foto belum bisa diunggah ('+((e&&e.code)||'format tidak didukung')+'). Data disimpan tanpa foto baru.','bad')}
+  }
+  const {id:_i,contoh:_c,...rest}=old||{};
+  return put('prestasi/'+id,{...rest,tahun:+d.tahun,tw:+d.tw,nama:d.nama.trim(),nip:d.nip.trim(),jabatan:d.jabatan.trim(),unit:d.unit.trim(),peringkat:d.peringkat?+d.peringkat:null,alasan:d.alasan.trim(),fotoId,...meta()});
+}
+
+/* ---------- Timeline ---------- */
+const JENIS={bulanan:'Bulanan',triwulanan:'Triwulanan (sesuai bulan di baris)',semesteran:'Semesteran (Jun, Des)',tahunan:'Tahunan (bulan target bukti selesai)',kejadian:'Sesuai kejadian (jika ada)'};
+const BLN3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function jenisOtomatis(m){
+  if(m.length===12)return'bulanan';
+  if(m.length===1)return'tahunan';
+  if(m.length===2&&m.includes(6)&&m.includes(12))return'semesteran';
+  return'triwulanan';
+}
+function viewTimeline(){
+  const all=S.data.timeline,now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1;
+  if(!S.tl.init&&S.ready.timeline){S.tl.init=true;const ys=all.map(t=>+t.tahun).filter(Boolean);if(ys.length&&!ys.includes(S.tl.y))S.tl.y=Math.max(...ys)}
+  const years=[...new Set([...all.map(t=>+t.tahun),S.tl.y,cy])].filter(Boolean).sort((a,b)=>b-a);
+  const L=all.filter(t=>+t.tahun===S.tl.y&&(!S.tl.m||(t.bulan||[]).includes(S.tl.m))).sort((a,b)=>(+a.urut||0)-(+b.urut||0));
+  const st=(t,m)=>{if(t.done&&t.done[m])return'done';return(S.tl.y<cy||(S.tl.y===cy&&m<cm))?'late':'plan'};
+  let plan=0,done=0,late=0;
+  L.forEach(t=>(t.bulan||[]).forEach(m=>{if(S.tl.m&&m!==S.tl.m)return;plan++;const s=st(t,m);if(s==='done')done++;else if(s==='late')late++}));
+  const perMonth=BLN3.map((_,i)=>L.filter(t=>(t.bulan||[]).includes(i+1)).length);
+  const groups=[];
+  L.forEach(t=>{const n=t.kelompok||'Lainnya';let g=groups.find(x=>x.n===n);if(!g){g={n,rows:[]};groups.push(g)}g.rows.push(t)});
+  const ed=canEdit(),span=(S.tl.m?3:14)+(ed?1:0);
+  const rowHTML=t=>{
+    const J=t.jenis||jenisOtomatis(t.bulan||[]);
+    return`<tr><td class="nm"><b>${esc(t.nama)}</b>${t.contoh?'<span class="tag">Contoh</span>':''}</td>${BLN3.map((_,i)=>{
+      const m=i+1,cur=S.tl.y===cy&&m===cm;if(S.tl.m&&m!==S.tl.m)return'';
+      if(!(t.bulan||[]).includes(m))return`<td class="mc${cur?' cur':''}"><span class="dash">–</span></td>`;
+      const s=st(t,m),d=t.done&&t.done[m];
+      const label=`${t.nama}, ${BLN[m-1]} ${S.tl.y}: ${s==='done'?'selesai':s==='late'?'terlambat':'terjadwal'}`;
+      const bar=`<span class="tb t-${esc(J)}${s==='done'?' done':''}${s==='late'?' late':''}"></span>${S.tl.m?`<em class="stl">${s==='done'?'Selesai':s==='late'?'Terlambat':'Terjadwal'}</em>`:''}`;
+      const tip=label+(d&&d.o?' (oleh '+d.o+(d.t?', '+d.t:'')+')':'');
+      return`<td class="mc${cur?' cur':''}">${ed?`<button class="cellbtn" data-act="tl-toggle" data-id="${esc(t.id)}" data-m="${m}" title="${esc(tip)}" aria-label="${esc(label)}" aria-pressed="${s==='done'}">${bar}</button>`:`<div class="cellbtn" title="${esc(tip)}" role="img" aria-label="${esc(label)}">${bar}</div>`}</td>`;
+    }).join('')}<td class="sum">${(t.bulan||[]).length}</td>${ed?`<td class="ac"><button class="btn sm" data-act="tl-edit" data-id="${esc(t.id)}">Ubah</button> <button class="btn sm danger" data-act="del" data-col="timeline" data-id="${esc(t.id)}">Hapus</button></td>`:''}</tr>`;
+  };
+  let body;
+  if(loading('timeline'))body='<p class="muted">Memuat data…</p>';
+  else if(!L.length)body=`<div class="empty"><b>Belum ada kegiatan untuk ${S.tl.m?BLN[S.tl.m-1]+' ':'tahun '}${S.tl.y}</b>${ed?'Tambahkan kegiatan, salin dari tahun sebelumnya, atau muat timeline 2027 lewat tombol di kanan atas.':'Anggota SDM dan Hukum dapat mengisinya setelah masuk.'}</div>`;
+  else{
+    const notes=L.filter(t=>t.catatan);
+    body=`<div class="scroller"><table class="tl${S.tl.m?' one':''}"><thead><tr><th class="nm">Kegiatan</th>${BLN3.map((b,i)=>S.tl.m&&i+1!==S.tl.m?'':`<th class="m${S.tl.y===cy&&i+1===cm?' cur':''}">${b}</th>`).join('')}<th class="sum">Jml</th>${ed?'<th></th>':''}</tr></thead>
+    <tbody>${groups.map(g=>`<tr class="grp"><td colspan="${span}">${esc(g.n)}</td></tr>${g.rows.map(rowHTML).join('')}`).join('')}</tbody>
+    <tfoot><tr><td class="nm">Jumlah kegiatan per bulan</td>${perMonth.map((n,i)=>S.tl.m&&i+1!==S.tl.m?'':`<td>${n||''}</td>`).join('')}<td>${plan}</td>${ed?'<td></td>':''}</tr></tfoot></table></div>
+    <div class="legend">${Object.entries(JENIS).map(([k,v])=>`<span class="t-${k}"><i class="sq"></i>${esc(v)}</span>`).join('')}<span><i class="tb"></i>Terjadwal</span><span><i class="tb done"></i>Selesai</span><span><i class="tb late"></i>Terlambat</span></div>
+    ${notes.length?`<div class="ket"><h3>Keterangan</h3>${notes.map(t=>`<p><b>${esc(t.nama)}</b>: ${esc(t.catatan)}</p>`).join('')}</div>`:''}`;
+  }
+  const stats=L.length?`<div class="stats"><div class="stat"><b>${L.length}</b><span>Kegiatan</span></div><div class="stat"><b>${plan}</b><span>Bukti terjadwal</span></div>
+    <div class="stat"><b>${done}</b><span>Selesai${plan?` (${Math.round(done/plan*100)}%)`:''}</span></div><div class="stat"><b>${late}</b><span>Terlambat</span></div></div>`:'';
+  return`<div class="page-h"><div><h2>Timeline bukti dukung ${S.tl.y}</h2><p>Pilar 3 SDM Aparatur. ${ed?'Klik sebuah bulan untuk menandai selesai atau membatalkannya.':'Masuk untuk menandai kegiatan yang sudah selesai.'}</p></div>
+    <div class="tools"><select class="in" id="tly" style="width:auto" aria-label="Tahun">${years.map(y=>`<option ${y===S.tl.y?'selected':''}>${y}</option>`).join('')}</select>
+    <select class="in" id="tlm" style="width:auto" aria-label="Bulan"><option value="0">Semua bulan</option>${BLN.map((b,i)=>`<option value="${i+1}"${S.tl.m===i+1?' selected':''}>${b}</option>`).join('')}</select>
+    ${ed?`${all.some(t=>+t.tahun===2027)?'':`<button class="btn pri" data-act="tl-seed">Muat timeline 2027 (${SEED_TL.length} kegiatan)</button>`}<button class="btn" data-act="tl-copy">Salin ke ${S.tl.y+1}</button><button class="btn pri" data-act="tl-add">Tambah kegiatan</button>`:''}</div></div>${stats}${body}`;
+}
+function formTimeline(t){
+  t=t||{tahun:S.tl.y,bulan:[]};
+  const groups=[...new Set(S.data.timeline.map(x=>x.kelompok).filter(Boolean))],bl=t.bulan||[];
+  openModal(t.id?'Ubah kegiatan':'Tambah kegiatan',`<form data-form="timeline" data-id="${esc(t.id||'')}"><div class="fgrid">
+    <label>Tahun<input class="in" type="number" name="tahun" min="2000" max="2100" value="${esc(t.tahun)}" required></label>
+    <label>Kelompok<input class="in" name="kelompok" list="grplist" value="${esc(t.kelompok)}" required><datalist id="grplist">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label>
+    <label class="full">Kegiatan<input class="in" name="nama" value="${esc(t.nama)}" required></label>
+    <div class="full"><div class="lbl">Bulan terjadwal</div><div class="mgrid">${BLN3.map((b,i)=>`<label><input type="checkbox" name="m${i+1}" ${bl.includes(i+1)?'checked':''}>${b}</label>`).join('')}</div></div>
+    <label class="full">Jenis<select class="in" name="jenis"><option value="">Otomatis dari jumlah bulan</option>${Object.entries(JENIS).map(([k,v])=>`<option value="${k}" ${t.jenis===k?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
+    <label class="full">Keterangan (opsional)<textarea class="in" name="catatan" rows="3">${esc(t.catatan)}</textarea></label></div>
+    <div class="err" id="ferr"></div>
+    <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+}
+
+/* ---------- 2. Angka Kredit ---------- */
+function viewAK(){
+  const q=S.akQ.toLowerCase();
+  let rows=S.data.pegawai.map(p=>({p,c:hitung(p)}));
+  const stat=s=>rows.filter(r=>r.c.st===s).length;
+  rows=rows.filter(r=>!q||[r.p.nama,r.p.nip,r.p.jabatan].join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>(a.c.periode?+a.c.periode:Infinity)-(b.c.periode?+b.c.periode:Infinity)||String(a.p.nama).localeCompare(String(b.p.nama)));
+  const stats=`<div class="stats"><div class="stat"><b>${S.data.pegawai.length}</b><span>Pegawai terdata</span></div>
+    <div class="stat"><b>${stat('memenuhi')}</b><span>Memenuhi syarat sekarang</span></div>
+    <div class="stat"><b>${stat('segera')}</b><span>Memenuhi syarat dalam 6 bulan</span></div>
+    <div class="stat"><b>${stat('belum')}</b><span>Data belum lengkap</span></div></div>`;
+  let table;
+  if(loading('pegawai'))table='<p class="muted">Memuat data…</p>';
+  else if(!S.data.pegawai.length)table=`<div class="empty"><b>Belum ada data pegawai</b>Tambahkan pegawai pertama untuk melihat perhitungan angka kredit dan estimasi kenaikan pangkat.</div>`;
+  else table=`<div class="scroller"><table class="sheet"><thead><tr><th>Pegawai</th><th>Jabatan dan golongan</th><th>TMT pangkat</th><th>Angka kredit</th><th>Sisa AK</th><th>AK terpenuhi</th><th>Masa kerja terpenuhi</th><th>Estimasi naik pangkat</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rows.map(({p,c})=>{const [sl,sk]=ST[c.st];return`<tr>
+    <td><b>${esc(p.nama)}</b>${p.contoh?'<span class="tag">Contoh</span>':''}<div class="mono muted">${esc(p.nip)}</div></td>
+    <td>${esc(p.jabatan)}<div class="muted">Gol ${esc(p.golongan||'—')}${c.next?` → ${c.next}`:''}</div></td>
+    <td class="nw">${fmtD(parseD(p.tmtPangkat))}</td>
+    <td><div class="prog" title="${Math.round(c.pct)}%"><i style="width:${c.pct.toFixed(1)}%"></i></div><span class="mono">${fmtN(c.cur)} / ${fmtN(c.need)}</span></td>
+    <td class="num">${fmtN(c.sisa)}</td>
+    <td class="nw">${c.need?(c.sisa<=0?'Sudah':fmtD(c.dAK)):'—'}</td>
+    <td class="nw">${c.dMasa?(c.dMasa<=c.today?'Sudah':fmtD(c.dMasa)):'—'}</td>
+    <td class="nw">${c.top?'—':c.periode?`<b>${fmtD(c.periode)}</b><div class="muted">${c.mon>0?`± ${c.mon} bulan lagi`:'periode berikutnya'}</div>`:'<span class="muted">Lengkapi data</span>'}</td>
+    <td><span class="pill ${sk}">${sl}</span></td>
+    <td class="nw"><button class="btn sm" data-act="ak-edit" data-id="${esc(p.id)}">Ubah</button>${canEdit()?` <button class="btn sm danger" data-act="del" data-col="pegawai" data-id="${esc(p.id)}">Hapus</button>`:''}</td></tr>`}).join('')}
+  </tbody></table></div>`;
+  return`<div class="page-h"><div><h2>Angka Kredit dan Kenaikan Pangkat</h2><p>Sisa angka kredit dan estimasi periode kenaikan pangkat per pegawai</p></div>
+    <div class="tools"><input class="in" id="akq" type="search" placeholder="Cari nama, NIP, jabatan" value="${esc(S.akQ)}" aria-label="Cari pegawai">
+    ${isPim()?'<button class="btn" data-act="ak-set">Pengaturan hitung</button>':''}
+    ${canEdit()?'<button class="btn pri" data-act="ak-add">Tambah pegawai</button>':''}</div></div>${stats}${table}
+    <p class="foot">Estimasi memakai dua syarat: angka kredit terpenuhi (sisa AK dibagi rata-rata AK per tahun) dan masa minimal di pangkat. Usulan dihitung pada periode ${S.cfg.periode.slice().sort((a,b)=>a-b).map(m=>BLN[m-1]).join(' dan ')} (bisa diatur pimpinan). Ini perkiraan kerja, bukan keputusan resmi.</p>`;
+}
+function formAK(p){
+  p=p||{};
+  openModal(p.id?'Ubah data angka kredit':'Tambah pegawai',`
+  <form data-form="ak" data-id="${esc(p.id||'')}"><div class="fgrid">
+    <label class="full">Nama lengkap<input class="in" name="nama" value="${esc(p.nama)}" required></label>
+    <label>NIP<input class="in mono" name="nip" value="${esc(p.nip)}" inputmode="numeric"></label>
+    <label>Jabatan fungsional<input class="in" name="jabatan" value="${esc(p.jabatan)}"></label>
+    <label>Golongan saat ini<select class="in" name="golongan"><option value="">Pilih</option>${GOL.map(g=>`<option ${p.golongan===g?'selected':''}>${g}</option>`).join('')}</select></label>
+    <label>TMT pangkat saat ini<input class="in" type="date" name="tmtPangkat" value="${esc(p.tmtPangkat)}" required></label>
+    <label>AK kumulatif saat ini<input class="in" type="number" step="0.01" min="0" name="akKumulatif" value="${esc(p.akKumulatif)}"></label>
+    <label>AK dibutuhkan untuk naik pangkat<input class="in" type="number" step="0.01" min="0" name="akDibutuhkan" value="${esc(p.akDibutuhkan)}"></label>
+    <label>Rata-rata AK per tahun<input class="in" type="number" step="0.01" min="0" name="akPerTahun" value="${esc(p.akPerTahun)}"></label>
+    <label>Masa minimal di pangkat (tahun)<input class="in" type="number" step="0.5" min="0" name="masaMin" value="${esc(p.masaMin===undefined?S.cfg.masaMin:p.masaMin)}"></label>
+    <div class="full prev" id="akprev"></div></div>
+  <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+  akPreview($('#modal form'));
+}
+function akPreview(f){
+  const d=Object.fromEntries(new FormData(f));const c=hitung(d);const el=$('#akprev');if(!el)return;
+  el.innerHTML=c.top?'Golongan tertinggi, tidak ada kenaikan pangkat berikutnya.':c.periode?`Estimasi naik pangkat${c.next?' ke '+c.next:''}: <b>${fmtD(c.periode)}</b>. Sisa AK ${fmtN(c.sisa)}.`:'Lengkapi golongan, TMT, AK dibutuhkan, dan rata-rata AK per tahun untuk melihat estimasi.';
+}
+async function saveAK(f){
+  const d=Object.fromEntries(new FormData(f));const old=S.data.pegawai.find(x=>x.id===f.dataset.id);
+  const id=f.dataset.id||S.db.collection('pegawai').doc().id;const {id:_i,contoh:_c,...rest}=old||{};
+  const n=v=>v===''?null:+v;
+  return put('pegawai/'+id,{...rest,nama:d.nama.trim(),nip:d.nip.trim(),jabatan:d.jabatan.trim(),golongan:d.golongan,tmtPangkat:d.tmtPangkat,akKumulatif:n(d.akKumulatif),akDibutuhkan:n(d.akDibutuhkan),akPerTahun:n(d.akPerTahun),masaMin:n(d.masaMin),...meta()});
+}
+function formAKSet(){
+  openModal('Pengaturan perhitungan',`<form data-form="akset" class="stack">
+    <label>Bulan periode kenaikan pangkat (angka 1 sampai 12, pisahkan koma)<input class="in" name="periode" value="${esc(S.cfg.periode.join(', '))}" required></label>
+    <label>Masa minimal di pangkat, bawaan (tahun)<input class="in" type="number" step="0.5" min="0" name="masaMin" value="${esc(S.cfg.masaMin)}" required></label>
+    <p class="muted" style="font-size:12.5px">Contoh: 4, 10 berarti April dan Oktober. Isi 1 sampai 12 jika usulan dapat diproses setiap bulan. Sesuaikan dengan ketentuan yang berlaku di instansi.</p>
+    <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+}
+
+/* ---------- 3. KJK ---------- */
+function viewKJK(){
+  const C=cols(),q=S.kjkQ.toLowerCase();
+  let rows=S.data.kjk.slice().sort((a,b)=>(+a.urut||0)-(+b.urut||0));
+  const total=rows.length;
+  rows=rows.filter(r=>!q||Object.values(r.v||{}).join(' ').toLowerCase().includes(q));
+  let table;
+  if(loading('kjk'))table='<p class="muted">Memuat data…</p>';
+  else if(!total)table='<div class="empty"><b>Belum ada baris KJK</b>Tambahkan baris, atau tempel data dari Excel lewat tombol di kanan atas.</div>';
+  else table=`<div class="scroller"><table class="sheet grid"><thead><tr><th class="rn">#</th>${C.map(c=>`<th>${esc(c.l)}</th>`).join('')}<th></th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr><td class="rn num">${i+1}</td>${C.map(c=>`<td><input class="cell" id="c_${esc(r.id)}_${esc(c.k)}" data-row="${esc(r.id)}" data-key="${esc(c.k)}" value="${esc((r.v||{})[c.k])}" ${canEdit()?'':'readonly'} aria-label="${esc(c.l)} baris ${i+1}"></td>`).join('')}
+    <td class="act">${r.contoh?'<span class="tag">Contoh</span> ':''}${canEdit()?`<button class="btn sm danger" data-act="del" data-col="kjk" data-id="${esc(r.id)}">Hapus</button>`:''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  return`<div class="page-h"><div><h2>KJK Pegawai</h2><p>Lembar kerja yang dapat diubah langsung oleh admin kepegawaian. Perubahan tersimpan otomatis.</p></div>
+    <div class="tools"><input class="in" id="kjkq" type="search" placeholder="Cari di tabel" value="${esc(S.kjkQ)}" aria-label="Cari di tabel">
+    <button class="btn" data-act="kjk-copy">Salin tabel</button>
+    ${canEdit()?'<button class="btn" data-act="kjk-cols">Kolom</button>':''}
+    ${canEdit()?'<button class="btn" data-act="kjk-paste">Tempel dari Excel</button><button class="btn pri" data-act="kjk-add">Tambah baris</button>':''}</div></div>${table}
+    <p class="foot">Klik sel untuk mengubah isinya, perubahan disimpan saat Anda pindah sel atau menekan Enter. Semua orang dapat melihat tabel ini. Menambah, mengubah, dan menghapus baris atau kolom hanya bisa dilakukan setelah masuk sebagai Ketua Tim, Waka, atau Anggota SDM dan Hukum.</p>`;
+}
+async function kjkAdd(values){
+  const ref=S.db.collection('kjk').doc();
+  const ok=await put('kjk/'+ref.id,{urut:nextUrut(S.data.kjk),v:values||{},...meta()});
+  return ok?ref.id:null;
+}
+function formKJKCols(){
+  const C=cols();
+  const row=c=>`<div class="row2" data-k="${esc(c.k)}"><input class="in" value="${esc(c.l)}" aria-label="Judul kolom" required><button type="button" class="btn sm danger" data-act="col-del">Hapus</button></div>`;
+  openModal('Kolom KJK',`<form data-form="kjkcols"><div id="collist">${C.map(row).join('')}</div>
+    <button type="button" class="btn sm" data-act="col-add">Tambah kolom</button>
+    <p class="muted" style="font-size:12.5px;margin-top:10px">Menghapus kolom hanya menyembunyikannya. Isi sel yang sudah ada tidak hilang dari penyimpanan.</p>
+    <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+}
+function formPaste(){
+  openModal('Tempel dari Excel',`<form data-form="paste" class="stack">
+    <p class="muted">Salin sel dari Excel atau Google Sheets, lalu tempel di bawah. Urutan kolom harus sama dengan tabel: <b>${esc(cols().map(c=>c.l).join(', '))}</b>.</p>
+    <textarea class="in mono" name="txt" rows="9" required placeholder="Tempel di sini"></textarea>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="skip" checked> Baris pertama adalah judul kolom, lewati</label>
+    <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Tambahkan</button></div></form>`);
+}
+
+/* ---------- 4. Peraturan (slide) ---------- */
+const slides=()=>S.data.slide.slice().sort((a,b)=>(+a.urut||0)-(+b.urut||0));
+function viewSlide(){
+  const L=slides();
+  if(loading('slide'))return'<p class="muted">Memuat data…</p>';
+  const head=`<div class="page-h"><div><h2>Sosialisasi Peraturan</h2><p>Slide peraturan dan ketentuan kepegawaian</p></div>${canEdit()?'<div class="tools"><button class="btn pri" data-act="sl-add">Tambah slide</button></div>':''}</div>`;
+  if(!L.length)return head+'<div class="empty"><b>Belum ada slide</b>Tambahkan slide pertama untuk mulai sosialisasi.</div>';
+  S.slideIdx=Math.min(Math.max(0,S.slideIdx),L.length-1);
+  const s=L[S.slideIdx],cover=S.slideIdx===0;
+  const lines=String(s.isi||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const content=cover?lines.map(x=>`<p class="ln">${esc(x)}</p>`).join(''):(lines.length?`<ul>${lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
+  return head+`<div class="deck"><div class="thumbs" role="list">${L.map((x,i)=>`<button class="thumb" role="listitem" data-act="sl-go" data-i="${i}" aria-current="${i===S.slideIdx}"><span class="n">${i+1}</span><span class="t">${esc(x.judul)}</span></button>`).join('')}</div>
+  <div class="stagebox"><div class="stage" id="stage"><div class="slide${cover?' cover':''}">
+    ${s.kategori?`<div class="kick">${esc(s.kategori)}</div>`:''}<h3>${esc(s.judul)}${s.contoh?'<span class="tag">Contoh</span>':''}</h3>${content}
+    ${s.tautan&&okUrl(s.tautan)?`<a class="lk" href="${esc(s.tautan)}" target="_blank" rel="noopener noreferrer">Buka dokumen lengkap</a>`:''}
+    <span class="pg">${S.slideIdx+1} / ${L.length}</span></div></div>
+  <div class="ctrl"><button class="btn" data-act="sl-prev" ${S.slideIdx===0?'disabled':''}>Sebelumnya</button><button class="btn" data-act="sl-next" ${S.slideIdx===L.length-1?'disabled':''}>Berikutnya</button><button class="btn ghost" data-act="sl-full">Layar penuh</button><span class="sp"></span>
+    ${canEdit()?`<button class="btn sm" data-act="sl-up" data-id="${esc(s.id)}" ${S.slideIdx===0?'disabled':''}>Geser naik</button><button class="btn sm" data-act="sl-down" data-id="${esc(s.id)}" ${S.slideIdx===L.length-1?'disabled':''}>Geser turun</button><button class="btn sm" data-act="sl-edit" data-id="${esc(s.id)}">Ubah</button>`:''}
+    ${canEdit()?`<button class="btn sm danger" data-act="del" data-col="slide" data-id="${esc(s.id)}">Hapus</button>`:''}</div></div></div>`;
+}
+function formSlide(s){
+  s=s||{};
+  openModal(s.id?'Ubah slide':'Tambah slide',`<form data-form="slide" data-id="${esc(s.id||'')}" class="stack">
+    <label>Label atas (misalnya nomor peraturan)<input class="in" name="kategori" value="${esc(s.kategori)}"></label>
+    <label>Judul slide<input class="in" name="judul" value="${esc(s.judul)}" required></label>
+    <label>Isi, satu butir per baris<textarea class="in" name="isi" rows="6">${esc(s.isi)}</textarea></label>
+    <label>Tautan dokumen lengkap (opsional, harus https)<input class="in" name="tautan" value="${esc(s.tautan)}" placeholder="https://drive.google.com/..."></label>
+    <div class="err" id="ferr"></div>
+    <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+}
+
+/* ---------- 5. Library ---------- */
+function viewLib(){
+  const q=S.libQ.toLowerCase();
+  const all=S.data.pustaka;
+  const cats=[...new Set(all.map(x=>x.kategori||'Lainnya'))].sort((a,b)=>a.localeCompare(b));
+  const rows=all.filter(x=>(!S.libCat||(x.kategori||'Lainnya')===S.libCat)&&(!q||[x.judul,x.deskripsi,x.kategori].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>String(a.judul).localeCompare(String(b.judul)));
+  let body;
+  if(loading('pustaka'))body='<p class="muted">Memuat data…</p>';
+  else if(!all.length)body='<div class="empty"><b>Library masih kosong</b>Tambahkan tautan Drive ke peraturan, formulir, dan panduan.</div>';
+  else if(!rows.length)body='<div class="empty"><b>Tidak ada yang cocok</b>Ubah kata kunci atau pilih kategori lain.</div>';
+  else{
+    const g={};rows.forEach(r=>{(g[r.kategori||'Lainnya']=g[r.kategori||'Lainnya']||[]).push(r)});
+    body=Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(k=>`<section class="libgrp"><h3>${esc(k)}</h3>${g[k].map(libItem).join('')}</section>`).join('');
+  }
+  return`<div class="page-h"><div><h2>Library</h2><p>Tautan Drive ke peraturan dan dokumen kepegawaian</p></div>
+    <div class="tools"><input class="in" id="libq" type="search" placeholder="Cari dokumen" value="${esc(S.libQ)}" aria-label="Cari dokumen">${canEdit()?'<button class="btn pri" data-act="lib-add">Tambah tautan</button>':''}</div></div>
+    ${cats.length>1?`<div class="chips"><button class="chip" data-act="lib-cat" data-c="" aria-pressed="${!S.libCat}">Semua</button>${cats.map(c=>`<button class="chip" data-act="lib-cat" data-c="${esc(c)}" aria-pressed="${S.libCat===c}">${esc(c)}</button>`).join('')}</div>`:''}${body}`;
+}
+function libItem(x){
+  const ok=okUrl(x.url||'');
+  return`<div class="libitem"><div class="tx">${ok?`<a class="ti" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.judul)}</a>`:`<span class="ti">${esc(x.judul)}</span>`}${x.contoh?'<span class="tag">Contoh</span>':''}
+    ${x.deskripsi?`<div class="ds">${esc(x.deskripsi)}</div>`:''}<div class="dm">${esc(domain(x.url||''))}</div></div>
+    <div class="ac">${ok?`<a class="btn sm" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Buka</a>`:''}${canEdit()?`<button class="btn sm" data-act="lib-edit" data-id="${esc(x.id)}">Ubah</button>`:''}${canEdit()?`<button class="btn sm danger" data-act="del" data-col="pustaka" data-id="${esc(x.id)}">Hapus</button>`:''}</div></div>`;
+}
+function formLib(x){
+  x=x||{};
+  const cats=[...new Set(['Peraturan','Formulir','Panduan','Lainnya',...S.data.pustaka.map(p=>p.kategori).filter(Boolean)])];
+  openModal(x.id?'Ubah tautan':'Tambah tautan',`<form data-form="lib" data-id="${esc(x.id||'')}" class="stack">
+    <label>Judul dokumen<input class="in" name="judul" value="${esc(x.judul)}" required></label>
+    <label>Tautan (https, misalnya Google Drive)<input class="in" name="url" value="${esc(x.url)}" placeholder="https://drive.google.com/..." required></label>
+    <label>Kategori<input class="in" name="kategori" list="catlist" value="${esc(x.kategori||'Peraturan')}" required><datalist id="catlist">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+    <label>Keterangan singkat<textarea class="in" name="deskripsi" rows="2">${esc(x.deskripsi)}</textarea></label>
+    <p class="muted" style="font-size:12.5px">Pastikan pengaturan berbagi di Drive sudah sesuai agar pegawai yang berhak dapat membukanya.</p>
+    <div class="err" id="ferr"></div>
+    <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+}
+
+/* ---------- data awal (dari file Daftar Pegawai dan Timeline 2027) ---------- */
+const SEED_PEG=[{"nama": "Aries Adi Putra, SST, SE, MM", "nip": "198503252009021003", "jabatan": "Kepala BPS Kabupaten/Kota", "golongan": "IV/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-04-2025"}, {"nama": "Jefri, S.M.", "nip": "197912062006041015", "jabatan": "Fungsional Umum BPS Kabupaten/Kota", "golongan": "III/b", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-04-2026"}, {"nama": "Rizawati, S.E.", "nip": "198412312007012001", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-10-2025"}, {"nama": "Yufrizal", "nip": "197204032009011008", "jabatan": "Fungsional Umum BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-06-2025"}, {"nama": "Jhon Asima Adi Chandra Malau, S.P", "nip": "198409202010031001", "jabatan": "Statistisi Ahli Muda BPS Kabupaten/Kota", "golongan": "III/d", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-04-2022"}, {"nama": "Irfaldo Riocaesar, SST", "nip": "199308052014121001", "jabatan": "Statistisi Ahli Muda BPS Kabupaten/Kota", "golongan": "III/c", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-10-2021"}, {"nama": "Arfina Amalia, SST", "nip": "199108282016022001", "jabatan": "Statistisi Ahli Muda BPS Kabupaten/Kota", "golongan": "III/c", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-10-2021"}, {"nama": "Welby Gusirwan, S.E.", "nip": "198807132008011002", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/b", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-11-2025"}, {"nama": "Sistari Ramadhanty, S.Tr.Stat.", "nip": "199801152019122002", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/b", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-10-2024"}, {"nama": "Desy Tri Puryani, S.Tr.Stat.", "nip": "199812272021042001", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/b", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-05-2026"}, {"nama": "Regina Yesica Marbun, S.Tr.Stat.", "nip": "199909302022012001", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/b", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-03-2026"}, {"nama": "Sofyan, S.E.", "nip": "198709252008011001", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-04-2024"}, {"nama": "Jonhendri, S.M.", "nip": "198105072009011015", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/b", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 2026-01-06 00:00:00"}, {"nama": "Fariz Rahmade Alfi, A.Md", "nip": "199011122014031004", "jabatan": "Statistisi Mahir BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-04-2022"}, {"nama": "Alvin Pratama, S.Tr.Stat.", "nip": "199902012022011002", "jabatan": "Pranata Komputer Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-01-2022"}, {"nama": "Seli Eria Dewi, S.Tr.Stat.", "nip": "199901212022012002", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-01-2022"}, {"nama": "Assyifa Maretta Ilmarahma, S.Tr.Stat.", "nip": "200004122023022001", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-02-2023"}, {"nama": "Rafqi Ardiansyah Surya, S.Tr.Stat.", "nip": "200011082023021003", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-02-2023"}, {"nama": "Khairunnissa Fadillah, S.Tr.Stat.", "nip": "200104042023102001", "jabatan": "Statistisi Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-10-2023"}, {"nama": "Diva Alfiah Hakim, S.Tr.Stat", "nip": "200307192024122003", "jabatan": "Pranata Komputer Ahli Pertama BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-12-2024"}, {"nama": "Arijuddin Sidqi Alfahri, A.Md", "nip": "199109062022031004", "jabatan": "Statistisi Terampil BPS Kabupaten/Kota", "golongan": "II/d", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-04-2025"}, {"nama": "Ria Afriani, A.Md.", "nip": "199604222022032013", "jabatan": "Statistisi Terampil BPS Kabupaten/Kota", "golongan": "II/d", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-10-2025"}, {"nama": "Fujo Handoko, A.Md.Kom", "nip": "199603292024211001", "jabatan": "Pranata Komputer Terampil BPS Kabupaten/Kota", "golongan": "VII", "unit": "Kab. Rokan Hilir", "ket": "PPPK · TMT gol. 01-03-2024"}, {"nama": "Muhammad Afkar, ST", "nip": "198907062025211062", "jabatan": "Staf BPS Kabupaten/Kota", "golongan": "IX", "unit": "Kab. Rokan Hilir", "ket": "PPPK · TMT gol. 01-10-2025"}, {"nama": "Vanessa Vidia Meyriska, S.Tr.Stat.", "nip": "200210302026032001", "jabatan": "Staf BPS Kabupaten/Kota", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "CPNS · TMT gol. 01-03-2026"}, {"nama": "Andri Ahmad, S.P", "nip": "198603242010031001", "jabatan": "Kepala Subbagian Umum", "golongan": "III/d", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-04-2022"}, {"nama": "Iwan Hartoyo, S.E.", "nip": "197801072006041001", "jabatan": "Analis Pengelolaan Keuangan APBN Ahli Pertama Subbagian Umum", "golongan": "III/a", "unit": "Kab. Rokan Hilir", "ket": "PNS · TMT gol. 01-04-2022"}, {"nama": "Khairani, A.Md", "nip": "199910012025062003", "jabatan": "Pranata Keuangan APBN Terampil Subbagian Umum", "golongan": "II/c", "unit": "Kab. Rokan Hilir", "ket": "CPNS · TMT gol. 01-06-2025"}, {"nama": "Andri Yandi", "nip": "198206292025211039", "jabatan": "Staf Subbagian Umum", "golongan": "V", "unit": "Kab. Rokan Hilir", "ket": "PPPK · TMT gol. 01-10-2025"}, {"nama": "Nurainun", "nip": "199706262025212042", "jabatan": "Staf Subbagian Umum", "golongan": "V", "unit": "Kab. Rokan Hilir", "ket": "PPPK · TMT gol. 01-10-2025"}];
+const SEED_TL=[{"kelompok": "ABK", "nama": "Dokumen komposisi SDM (ABK vs existing)", "bulan": [3, 6, 9, 12], "jenis": "triwulanan", "catatan": "", "urut": 1}, {"kelompok": "ABK", "nama": "Laporan monev pegawai dimutasi / rotasi", "bulan": [11], "jenis": "tahunan", "catatan": "", "urut": 2}, {"kelompok": "ABK", "nama": "Laporan pemutakhiran data kepegawaian (TTD pimpinan)", "bulan": [11], "jenis": "tahunan", "catatan": "", "urut": 3}, {"kelompok": "Kenaikan Pangkat dan Ukom", "nama": "Pengajuan kenaikan pangkat pegawai (jika ada)", "bulan": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "jenis": "kejadian", "catatan": "", "urut": 4}, {"kelompok": "Kenaikan Pangkat dan Ukom", "nama": "Lembar kerja pengingat kenaikan pangkat (sosialisasi & update)", "bulan": [1], "jenis": "tahunan", "catatan": "", "urut": 5}, {"kelompok": "Kenaikan Pangkat dan Ukom", "nama": "Pengajuan ukom pegawai", "bulan": [2, 4, 6, 8, 10], "jenis": "triwulanan", "catatan": "", "urut": 6}, {"kelompok": "Kenaikan Pangkat dan Ukom", "nama": "Penetapan angka kredit (generate)", "bulan": [4, 7, 10, 12], "jenis": "triwulanan", "catatan": "", "urut": 7}, {"kelompok": "Pelatihan / Diklat", "nama": "Analisis kesenjangan kompetensi seluruh pegawai", "bulan": [1], "jenis": "tahunan", "catatan": "", "urut": 8}, {"kelompok": "Pelatihan / Diklat", "nama": "Training Need Analysis (diklat / bimtek)", "bulan": [2], "jenis": "tahunan", "catatan": "", "urut": 9}, {"kelompok": "Pelatihan / Diklat", "nama": "Rekap diklat + link sertifikat", "bulan": [1, 4, 7, 10, 12], "jenis": "triwulanan", "catatan": "Jan: membuat lembar kerja; Apr, Jul, Okt, Des: monitoring pengisian.", "urut": 10}, {"kelompok": "Reward", "nama": "Reward pegawai (teladan, inovatif, KJK 0)", "bulan": [1, 4, 7, 10, 12], "jenis": "triwulanan", "catatan": "Jan: menetapkan mekanisme dan membuat kertas kerja; Apr, Jul, Okt, Des: menetapkan pegawai penerima reward dan membuat sertifikat.", "urut": 11}, {"kelompok": "KipApp", "nama": "Dokumen SKP triwulanan seluruh pegawai (KipApp)", "bulan": [4, 7, 10, 12], "jenis": "triwulanan", "catatan": "", "urut": 12}, {"kelompok": "KipApp", "nama": "Arsip SKP penetapan 2027 seluruh pegawai (KipApp) (google drive + upload SIMPEG)", "bulan": [1], "jenis": "tahunan", "catatan": "", "urut": 13}, {"kelompok": "KipApp", "nama": "Arsip SKP evaluasi 2026 seluruh pegawai (KipApp) (google drive + upload SIMPEG)", "bulan": [1], "jenis": "tahunan", "catatan": "", "urut": 14}, {"kelompok": "Presensi", "nama": "Rekap & share KJK", "bulan": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "jenis": "bulanan", "catatan": "", "urut": 15}, {"kelompok": "Presensi", "nama": "Rekap presensi (setiap bulan)", "bulan": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "jenis": "bulanan", "catatan": "", "urut": 16}, {"kelompok": "Hukum", "nama": "Kumpulan info peraturan kepegawaian", "bulan": [1], "jenis": "tahunan", "catatan": "", "urut": 17}, {"kelompok": "Hukum", "nama": "Sosialisasi peraturan kepegawaian (disiplin / kode etik)", "bulan": [1], "jenis": "tahunan", "catatan": "", "urut": 18}, {"kelompok": "Hukum", "nama": "Laporan penegakan hukuman pelanggaran disiplin", "bulan": [12], "jenis": "tahunan", "catatan": "", "urut": 19}, {"kelompok": "Lainnya", "nama": "Info kepegawaian (jika ada)", "bulan": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "jenis": "kejadian", "catatan": "Jika ada, melalui jarkom rutin / WA channel / Rambutan.", "urut": 20}];
+/* ---------- Daftar Pegawai ---------- */
+const PCOL=[['nama','Nama'],['nip','NIP'],['jabatan','Jabatan'],['golongan','Golongan'],['unit','Unit kerja'],['ket','Keterangan']];
+const pegList=()=>S.data.daftar.slice().sort((a,b)=>(+a.urut||0)-(+b.urut||0));
+async function copyTxt(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Penyalinan ditolak peramban. Blok tabel lalu tekan Ctrl+C.','bad')}}
+function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('xlsx'));document.head.appendChild(s)})}
+async function readSheet(file){await loadXlsx();const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
+function viewPeg(){
+  const q=S.pegQ.toLowerCase(),L=pegList(),ed=canEdit(),em=ed&&S.pegEdit;
+  const rows=L.filter(r=>!q||PCOL.map(c=>r[c[0]]).join(' ').toLowerCase().includes(q));
+  let t;
+  if(loading('daftar'))t='<p class="muted">Memuat data…</p>';
+  else if(!L.length)t=`<div class="empty"><b>Belum ada daftar pegawai</b>${ed?'Unggah file Excel atau CSV, tempel dari Excel, atau klik "Muat data awal" di kanan atas.':'Anggota SDM dan Hukum dapat mengunggahnya setelah masuk.'}</div>`;
+  else t=`<div class="scroller"><table class="sheet${em?' grid':''}"><thead><tr><th class="rn">No</th>${PCOL.map(c=>`<th>${c[1]}</th>`).join('')}${em?'<th></th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="rn num">${i+1}</td>${PCOL.map(c=>em?`<td><input class="cell" data-col="daftar" data-row="${esc(r.id)}" data-key="${c[0]}" id="p_${esc(r.id)}_${c[0]}" value="${esc(r[c[0]])}" aria-label="${c[1]} baris ${i+1}"></td>`:`<td${c[0]==='nip'?' class="mono"':''}>${esc(r[c[0]])}</td>`).join('')}${em?`<td class="act"><button class="btn sm danger" data-act="del" data-col="daftar" data-id="${esc(r.id)}">Hapus</button></td>`:''}</tr>`).join('')}</tbody></table></div>`;
+  return`<div class="page-h"><div><h2>Daftar Pegawai</h2><p>${L.length} pegawai. Blok sel lalu Ctrl+C, atau pakai Salin tabel, lalu tempel ke Excel atau Sheets.</p></div>
+    <div class="tools"><input class="in" id="pegq" type="search" placeholder="Cari nama, NIP, jabatan" value="${esc(S.pegQ)}" aria-label="Cari pegawai">
+    <button class="btn" data-act="peg-copy">Salin tabel</button>
+    ${ed?`${L.length?'':`<button class="btn pri" data-act="peg-seed">Muat data awal (${SEED_PEG.length} pegawai)</button>`}<button class="btn" data-act="peg-edit">${S.pegEdit?'Selesai mengubah':'Ubah di tabel'}</button><button class="btn" data-act="peg-up">Unggah daftar</button><button class="btn pri" data-act="peg-add">Tambah baris</button>`:''}</div></div>${t}`;
+}
+function formPegUp(){
+  openModal('Unggah daftar pegawai',`<form data-form="pegup" class="stack">
+    <label>File Excel atau CSV (.xlsx, .xls, .csv)<input class="in" type="file" id="pgf" accept=".xlsx,.xls,.csv"></label>
+    <label>Atau tempel dari Excel<textarea class="in mono" name="txt" rows="6" placeholder="Tempel di sini"></textarea></label>
+    <p class="muted" style="font-size:12.5px">Urutan kolom: <b>Nama, NIP, Jabatan, Golongan, Unit kerja, Keterangan</b>. Format kolom NIP sebagai teks agar angkanya tidak berubah. Pegawai dengan NIP yang sama diperbarui, bukan digandakan.</p>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="skip" checked> Baris pertama adalah judul kolom</label>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="rep"> Hapus pegawai yang tidak ada di file ini</label>
+    <div class="err" id="ferr"></div><div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Unggah</button></div></form>`);
+}
+
+/* ---------- Kipapp ---------- */
+const JK=[['pen','SKP Penetapan'],['eva','SKP Evaluasi'],['ckp','CKP Triwulanan']];
+const kipSig=()=>[S.data.daftar.length,S.kipCfg.folder,S.kipCfg.form,!!S.assets,S.canWrite,!!S.me,!!S.ready.daftar,S.booted].join('|');
+const fmtT=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})};
+const kipDue=()=>{const n=new Date(),cy=n.getFullYear();return S.kip.y<cy?4:S.kip.y===cy?Math.floor(n.getMonth()/3)+1:0};
+const KST={menunggu:['warn','Menunggu verifikasi'],ok:['good','Terverifikasi'],tolak:['bad','Ditolak']};
+const kst=x=>x.st==='ok'||x.st==='tolak'?x.st:'menunggu';
+function kipRows(){const m={},dq=kipDue();S.data.kipapp.forEach(x=>{m[x.id]=x});return pegList().filter(p=>p.nama).map(p=>{const Y=S.kip.y,v=S.kip.v,c=(v?[m[`${Y}-${v}-${p.id}-ckp`]]:[m[`${Y}-0-${p.id}-pen`],m[`${Y-1}-0-${p.id}-eva`]]).map(x=>x||null);const tot=v?(v<=dq?1:0):2,s=tot?c.filter(Boolean):[],n=s.length,ok=s.filter(x=>kst(x)==='ok').length,rj=s.filter(x=>kst(x)==='tolak').length;const state=!tot?'wait':!n?'belum':rj?'tolak':n<tot?'sebagian':ok===tot?'ok':'tunggu';return{p,c,n,tot,ok,rj,state}})}
+const kipHeads=()=>S.kip.v?[`CKP Triwulan ${TRI[S.kip.v-1]}`]:['SKP Penetapan','SKP Evaluasi'];
+function kipSync(f){const j=f.elements.j.value,cy=new Date().getFullYear();$('#kqw').hidden=j!=='ckp';f.elements.y.value=j==='eva'?cy-1:cy;$('#kyl').textContent=j==='ckp'?'Tahun':'Tahun SKP';$('#kqh').textContent={pen:'SKP Penetapan cukup dicantumkan sekali di awal tahun, untuk tahun berjalan (contoh: SKP Penetapan 2027 di awal 2027).',eva:'SKP Evaluasi cukup dicantumkan sekali di awal tahun, untuk tahun sebelumnya (contoh: SKP Evaluasi 2026 di awal 2027).',ckp:'CKP Triwulanan dicantumkan setiap triwulan. Pilih triwulannya di bawah.'}[j]}
+function kipCell(x){
+  if(!x)return'<span class="muted">Belum</span>';
+  const s=kst(x),ed=canEdit();
+  return`<span class="pill ${KST[s][0]}">${KST[s][1]}</span> <span class="mono muted">${fmtT(x.t)}</span>${ed?`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">${okUrl(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Buka arsip</a>`:''}${s!=='ok'?`<button class="btn sm pri" data-act="kip-v" data-id="${esc(x.id)}" data-s="ok">Verifikasi</button>`:''}${s!=='tolak'?`<button class="btn sm" data-act="kip-v" data-id="${esc(x.id)}" data-s="tolak">Tolak</button>`:''}${s!=='menunggu'?`<button class="btn sm" data-act="kip-v" data-id="${esc(x.id)}" data-s="menunggu">Batalkan</button>`:''}<button class="btn sm danger" data-act="del" data-col="kipapp" data-id="${esc(x.id)}">Hapus</button></div>${s==='ok'&&x.vby?`<div class="muted" style="font-size:12px">oleh ${esc(x.vby)}</div>`:''}`:''}${!ed&&s==='tolak'?'<div class="muted" style="font-size:12px">Kirim ulang tautan yang benar.</div>':''}`;
+}
+function kipMon(){
+  const R=kipRows(),f=S.kip.f,cnt=k=>R.filter(r=>r.state===k).length;
+  const L=R.filter(r=>!f||(f==='belum'?r.state==='belum'||r.state==='sebagian':r.state===f));
+  const years=[...new Set([...S.data.kipapp.map(x=>x.j==='eva'?+x.y+1:+x.y),S.kip.y,new Date().getFullYear(),new Date().getFullYear()+1])].filter(Boolean).sort((a,b)=>b-a);
+  const chip=(k,l)=>`<button class="chip" data-act="kip-f" data-f="${k}" aria-pressed="${f===k}">${l}</button>`;
+  const body=!R.length?'<div class="empty"><b>Belum ada daftar pegawai</b>Monitoring muncul setelah daftar pegawai diunggah.</div>'
+   :`<div class="scroller"><table class="sheet"><thead><tr><th>Pegawai</th>${kipHeads().map(h=>`<th>${h}</th>`).join('')}<th>Status</th></tr></thead><tbody>${L.map(r=>{const P={wait:['','Belum waktunya'],belum:['bad','Belum upload'],tolak:['bad','Perlu perbaikan'],sebagian:['warn',`Sebagian (${r.n}/${r.tot})`],tunggu:['warn','Menunggu verifikasi'],ok:['good','Terverifikasi']}[r.state];return`<tr><td><b>${esc(r.p.nama)}</b><div class="mono muted">${esc(r.p.nip)}</div></td>${r.c.map(x=>`<td>${r.tot||x?kipCell(x):'<span class="muted">Belum waktunya</span>'}</td>`).join('')}<td><span class="pill ${P[0]}">${P[1]}</span></td></tr>`}).join('')||`<tr><td colspan="${kipHeads().length+2}" class="muted">Tidak ada pegawai pada filter ini.</td></tr>`}</tbody></table></div>`;
+  return`<div class="page-h" style="margin-top:28px"><div><h2>Monitoring arsip</h2><p>${S.kip.v?`CKP Triwulan ${TRI[S.kip.v-1]} ${S.kip.y}`:`SKP Penetapan ${S.kip.y} dan SKP Evaluasi ${S.kip.y-1}`}</p></div>${canEdit()?'<div class="tools"><button class="btn" data-act="kip-copy">Salin tabel</button><button class="btn" data-act="kip-copyb">Salin nama yang belum lengkap</button></div>':''}</div>
+  <div class="qbar"><select class="in" id="kipy" aria-label="Tahun">${years.map(y=>`<option ${y===S.kip.y?'selected':''}>${y}</option>`).join('')}</select>
+  <div class="seg" role="group" aria-label="Periode">${[[0,'Tahunan'],[1,'Triwulan I'],[2,'Triwulan II'],[3,'Triwulan III'],[4,'Triwulan IV']].map(([q,l])=>`<button data-act="kip-q" data-q="${q}" aria-pressed="${S.kip.v===q}">${l}</button>`).join('')}</div></div>
+  <div class="stats"><div class="stat"><b>${cnt('ok')}</b><span>Terverifikasi</span></div><div class="stat"><b>${cnt('tunggu')}</b><span>Menunggu verifikasi</span></div><div class="stat"><b>${cnt('tolak')}</b><span>Perlu perbaikan</span></div><div class="stat"><b>${cnt('belum')+cnt('sebagian')}</b><span>Belum lengkap</span></div></div>
+  <div class="chips">${chip('','Semua')}${chip('belum','Belum lengkap')}${chip('tunggu','Menunggu verifikasi')}${chip('ok','Terverifikasi')}${chip('tolak','Ditolak')}</div>${body}`;
+}
+function kipForm(){
+  if(loading('daftar'))return'<p class="muted">Memuat data…</p>';
+  const L=pegList().filter(p=>p.nama),ro=S.canWrite===false;
+  if(!L.length)return'<div class="empty"><b>Daftar pegawai belum tersedia</b>SDM dan Hukum perlu mengunggah daftar pegawai di menu Daftar Pegawai agar nama Anda muncul di sini.</div>';
+  return`<form data-form="kip" id="kipf" class="ket" style="margin:0"><h3>Cantumkan tautan arsip Kipapp</h3><p class="muted" style="margin:0 0 10px">Pilih nama Anda, jenis arsip, dan periodenya, lalu tempel tautan arsip Kipapp Anda. Setelah dikirim, tim SDM dan Hukum akan memverifikasinya.</p><div class="fgrid">
+    <label class="full">Nama pegawai<select class="in" name="pid" required><option value="">Pilih nama Anda</option>${L.map(p=>`<option value="${esc(p.id)}">${esc(p.nama)}${p.nip?' · '+esc(p.nip):''}</option>`).join('')}</select></label>
+    <label class="full">Jenis arsip<select class="in" name="j">${JK.map(j=>`<option value="${j[0]}">${j[1]}</option>`).join('')}</select></label>
+    <p class="muted full" id="kqh" style="font-size:12.5px;margin:0">SKP Penetapan cukup dicantumkan sekali di awal tahun, untuk tahun berjalan (contoh: SKP Penetapan 2027 di awal 2027).</p>
+    <label><span id="kyl">Tahun SKP</span><input class="in" type="number" name="y" min="2000" max="2100" value="${new Date().getFullYear()}" required></label>
+    <label id="kqw" hidden>Triwulan<select class="in" name="q">${[1,2,3,4].map(q=>`<option value="${q}" ${S.kip.q===q?'selected':''}>Triwulan ${TRI[q-1]}</option>`).join('')}</select></label>
+    <label class="full">Tautan arsip Kipapp<input class="in" type="url" name="url" required placeholder="https://..."></label></div>
+    ${ro?'<p class="err">Akun Claude Anda hanya dapat membaca halaman ini. Minta akses Contributor agar bisa mengirim.</p>':''}
+    <div class="err" id="ferr"></div><div class="actions"><button class="btn pri" type="submit" ${ro?'disabled':''}>Kirim untuk diverifikasi</button></div>
+    <p class="muted" style="font-size:12.5px">Mengirim ulang untuk nama, periode, dan jenis yang sama akan menggantikan tautan sebelumnya dan mengembalikan status ke menunggu verifikasi.</p></form>`;
+}
+function viewKip(){
+  S.kipSig=kipSig();
+  return`<div class="page-h"><div><h2>Kipapp</h2><p>Arsip SKP Penetapan, SKP Evaluasi, dan CKP Triwulanan</p></div></div><div id="kipform">${kipForm()}</div><div id="kipmon">${kipMon()}</div>`;
+}
+function formKipImp(){openModal('Impor jawaban Google Form',`<form data-form="kipimp" class="stack"><p class="muted" style="font-size:12.5px">Di Sheet jawaban Form, blok semua baris termasuk judul kolom, lalu tempel di bawah, atau unggah file .xlsx/.csv hasil unduhan. Judul kolom Form harus memuat kata <b>Nama</b>, <b>Tahun</b>, <b>Jenis</b>, <b>Triwulan</b> (khusus CKP), dan kolom berkas. Mengimpor ulang jawaban yang sama aman, tidak digandakan.</p><label>File Excel atau CSV<input class="in" type="file" id="kif" accept=".xlsx,.xls,.csv"></label><label>Atau tempel dari Sheet<textarea class="in mono" name="txt" rows="7" placeholder="Tempel di sini"></textarea></label><div class="err" id="ferr"></div><div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Impor</button></div></form>`)}
+function formKipSet(){
+  openModal('Form dan folder Kipapp',`<form data-form="kipset" class="stack"><label>Tautan Google Form (https)<input class="in" name="form" value="${esc(S.kipCfg.form)}" placeholder="https://forms.gle/..."></label><label>Tautan folder Drive tujuan (https)<input class="in" name="folder" value="${esc(S.kipCfg.folder)}" placeholder="https://drive.google.com/drive/folders/..."></label>
+    <p class="muted" style="font-size:12.5px">Atur berbagi folder di Drive agar pegawai dapat menambahkan berkas. Kosongkan untuk menghapus tautan.</p>
+    <div class="err" id="ferr"></div><div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+}
+
+/* ---------- akun ---------- */
+function viewAkunModal(){
+  const L=S.data.akun.slice().sort((a,b)=>String(a.nama).localeCompare(String(b.nama)));
+  openModal('Kelola akun',`<div class="acc"><span><b>Waka SDM dan Hukum</b><div class="mono muted">akun tetap</div></span><span class="pill brand">Pimpinan</span></div>
+  ${L.map(a=>`<div class="acc"><span><b>${esc(a.nama)}</b><div class="mono muted">${esc(a.id)}</div></span><span style="display:flex;gap:8px;align-items:center"><span class="pill ${a.role==='pimpinan'?'brand':''}">${a.role==='pimpinan'?'Pimpinan':'Anggota'}</span><button class="btn sm danger" data-act="del" data-col="akun" data-id="${esc(a.id)}">Hapus</button></span></div>`).join('')}
+  <form data-form="akun" class="stack" style="margin-top:16px"><h3 style="font-size:14px">Tambah akun</h3>
+    <div class="fgrid"><label>NIP<input class="in mono" name="nip" inputmode="numeric" required></label>
+    <label>Nama<input class="in" name="nama" required></label>
+    <label class="full">Peran<select class="in" name="role"><option value="anggota">Anggota SDM dan Hukum (mengubah isian)</option><option value="pimpinan">Pimpinan, misalnya Ketua Tim (akses penuh)</option></select></label></div>
+    <p class="muted" style="font-size:12.5px">Kata sandi anggota: 00000000. Kata sandi pimpinan: sama dengan NIP-nya.</p>
+    <div class="err" id="ferr"></div>
+    <div class="actions"><button class="btn" type="button" data-act="mclose">Tutup</button><button class="btn pri" type="submit">Tambah akun</button></div></form>`);
+}
+function formLogin(){
+  openModal('Masuk',`<form data-form="login" class="stack">
+    <label>NIP<input class="in mono" name="nip" inputmode="numeric" autocomplete="username" required></label>
+    <label>Kata sandi<input class="in" type="password" name="pw" autocomplete="current-password" required></label>
+    <div class="err" id="ferr"></div>
+    <div class="actions"><button class="btn" type="button" data-act="mclose">Batal</button><button class="btn pri" type="submit">Masuk</button></div></form>`);
+}
+
+/* ---------- modal ---------- */
+let lastFocus=null;
+function openModal(title,html){
+  const m=$('#modal');lastFocus=document.activeElement;
+  m.innerHTML=`<div class="overlay" data-bg="1"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="phead"><h3 id="mt">${esc(title)}</h3><button class="btn sm ghost" data-act="mclose">Tutup</button></div><div class="pbody">${html}</div></div></div>`;
+  m.hidden=false;const f=m.querySelector('input:not([type=hidden]),select,textarea');if(f)f.focus();
+}
+function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch{}}
+
+/* ---------- render ---------- */
+function bindImgs(){
+  document.querySelectorAll('#view img[data-ini]').forEach(i=>i.addEventListener('error',()=>{const d=document.createElement('div');d.className='initials';d.textContent=i.dataset.ini;i.replaceWith(d)},{once:true}));
+}
+function render(){
+  const a=document.activeElement;
+  if(a&&a.classList&&a.classList.contains('cell')){S.pending=true;return}
+  if(S.tab==='kip'&&$('#kipmon')&&S.kipSig===kipSig()){renderHeader();$('#kipmon').innerHTML=kipMon();return}
+  const keep=(a&&$('#view').contains(a)&&a.id)?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null;
+  renderHeader();
+  const fn={hall:viewHall,tl:viewTimeline,ak:viewAK,kjk:viewKJK,slide:viewSlide,lib:viewLib,peg:viewPeg,kip:viewKip}[S.tab];
+  $('#view').innerHTML=banners()+fn();
+  bindImgs();
+  if(S.focusCell){const n=document.getElementById(S.focusCell);S.focusCell=null;if(n)n.focus()}
+  else if(keep){const n=document.getElementById(keep.id);if(n){n.focus();try{n.setSelectionRange(keep.s,keep.e)}catch{}}}
+}
+function setTab(id){S.tab=id;const t=TABS.find(x=>x.id===id);try{if(t)location.hash=t.h}catch{}render();window.scrollTo(0,0)}
+function applyHash(){const h=(location.hash||'').replace('#','');const t=TABS.find(x=>x.h===h);if(t)S.tab=t.id}
+
+/* ---------- aksi ---------- */
+document.addEventListener('click',async e=>{
+  if(e.target.dataset&&e.target.dataset.bg&&e.target.classList.contains('overlay')){closeModal();return}
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act,id=el.dataset.id;
+  const find=(k)=>S.data[k].find(x=>x.id===id);
+  switch(act){
+    case'tab':setTab(el.dataset.t);break;
+    case'login':formLogin();break;
+    case'logout':S.me=null;saveSession();render();toast('Anda sudah keluar.');break;
+    case'akun':viewAkunModal();break;
+    case'mclose':closeModal();break;
+    case'hof-q':S.hof.q=+el.dataset.q;render();break;
+    case'hof-add':formPrestasi();break;
+    case'hof-edit':formPrestasi(find('prestasi'));break;
+    case'tl-add':formTimeline();break;
+    case'tl-edit':formTimeline(find('timeline'));break;
+    case'tl-toggle':{
+      if(!canEdit())break;
+      const t=find('timeline');if(!t)break;const m=el.dataset.m;const on=!(t.done&&t.done[m]);
+      await put('timeline/'+id,{done:{[m]:on?{t:new Date().toISOString().slice(0,10),o:meta().oleh}:null},...meta()},true);
+      break}
+    case'tl-copy':{
+      if(!canEdit())break;
+      const y=S.tl.y,src=S.data.timeline.filter(t=>+t.tahun===y).sort((a,b)=>(+a.urut||0)-(+b.urut||0));
+      if(!src.length){toast('Tidak ada kegiatan untuk disalin.','bad');break}
+      if(S.data.timeline.some(t=>+t.tahun===y+1)){toast('Tahun '+(y+1)+' sudah berisi kegiatan.','bad');break}
+      if(!el.dataset.arm){el.dataset.arm='1';el.dataset.old=el.textContent;el.textContent='Klik lagi untuk menyalin';setTimeout(()=>{if(el.isConnected&&el.dataset.arm){delete el.dataset.arm;el.textContent=el.dataset.old}},3500);break}
+      let n=0;
+      for(const t of src){const {id:_i,done:_d,contoh:_c,...rest}=t;if(!await put('timeline/'+S.db.collection('timeline').doc().id,{...rest,tahun:y+1,...meta()}))break;n++}
+      if(n){S.tl.y=y+1;toast(n+' kegiatan disalin ke '+(y+1)+'. Status selesai dikosongkan.');render()}
+      break}
+    case'ak-add':formAK();break;
+    case'ak-edit':formAK(find('pegawai'));break;
+    case'ak-set':formAKSet();break;
+    case'kjk-add':{const first=cols()[0];const rid=await kjkAdd({});if(rid&&first)S.focusCell='c_'+rid+'_'+first.k;break}
+    case'kjk-paste':formPaste();break;
+    case'kjk-cols':formKJKCols();break;
+    case'kjk-copy':{
+      const C=cols();const rows=S.data.kjk.slice().sort((a,b)=>(+a.urut||0)-(+b.urut||0));
+      const tsv=[C.map(c=>c.l).join('\t'),...rows.map(r=>C.map(c=>String((r.v||{})[c.k]??'').replace(/[\t\r\n]+/g,' ')).join('\t'))].join('\n');
+      try{await navigator.clipboard.writeText(tsv);toast('Tabel disalin. Tempel di Excel atau Google Sheets.')}catch{toast('Penyalinan ditolak oleh peramban.','bad')}
+      break}
+    case'col-add':{const d=document.createElement('div');d.className='row2';d.dataset.k='k'+Date.now().toString(36);d.innerHTML='<input class="in" aria-label="Judul kolom" required><button type="button" class="btn sm danger" data-act="col-del">Hapus</button>';$('#collist').appendChild(d);d.querySelector('input').focus();break}
+    case'col-del':el.closest('.row2').remove();break;
+    case'peg-copy':await copyTxt([PCOL.map(c=>c[1]).join('\t'),...pegList().map(r=>PCOL.map(c=>String(r[c[0]]??'').replace(/[\t\r\n]+/g,' ')).join('\t'))].join('\n'),'Tabel disalin. Tempel di Excel atau Google Sheets.');break;
+    case'peg-edit':S.pegEdit=!S.pegEdit;render();break;
+    case'peg-up':formPegUp();break;
+    case'peg-seed':{if(!canEdit()||S.data.daftar.length)break;const jobs=SEED_PEG.map((r,i)=>['p'+r.nip.replace(/[^0-9A-Za-z]/g,''),{...r,urut:i+1,...meta()}]);let ok2=true;for(let i=0;i<jobs.length&&ok2;i+=5)ok2=(await Promise.all(jobs.slice(i,i+5).map(j=>put('daftar/'+j[0],j[1])))).every(Boolean);if(ok2)toast(jobs.length+' pegawai dimuat. Bisa diubah lewat "Ubah di tabel".');break}
+    case'tl-seed':{if(!canEdit()||S.data.timeline.some(t=>+t.tahun===2027))break;let ok2=true;for(let i=0;i<SEED_TL.length&&ok2;i+=5)ok2=(await Promise.all(SEED_TL.slice(i,i+5).map(t=>put('timeline/'+S.db.collection('timeline').doc().id,{...t,tahun:2027,...meta()})))).every(Boolean);if(ok2){S.tl.y=2027;S.tl.m=0;toast(SEED_TL.length+' kegiatan dimuat. Bisa diubah lewat tombol Ubah.');render()}break}
+    case'peg-add':{S.pegEdit=true;const ref=S.db.collection('daftar').doc();if(await put('daftar/'+ref.id,{nama:'',nip:'',jabatan:'',golongan:'',unit:'',ket:'',urut:nextUrut(S.data.daftar),...meta()}))S.focusCell='p_'+ref.id+'_nama';break}
+    case'kip-set':formKipSet();break;
+    case'kip-imp':formKipImp();break;
+    case'kip-q':S.kip.v=+el.dataset.q;render();break;
+    case'kip-f':S.kip.f=el.dataset.f;render();break;
+    case'kip-copy':await copyTxt([['Nama','NIP',...kipHeads(),'Status'].join('\t'),...kipRows().map(r=>[r.p.nama,r.p.nip,...r.c.map(x=>x?KST[kst(x)][1]:'Belum'),{ok:'Terverifikasi',tunggu:'Menunggu verifikasi',tolak:'Perlu perbaikan',sebagian:'Sebagian',belum:'Belum',wait:'Belum waktunya'}[r.state]].join('\t'))].join('\n'),'Monitoring disalin.');break;
+    case'kip-v':{if(!canEdit())break;await put('kipapp/'+el.dataset.id,{st:el.dataset.s,vby:(S.me&&(S.me.nama||S.me.nip))||'',vt:new Date().toISOString()},true);break}
+    case'kip-copyb':{const R=kipRows().filter(r=>r.n<r.tot);await copyTxt(R.map(r=>r.p.nama).join('\n'),R.length+' nama disalin.');break}
+    case'sl-go':S.slideIdx=+el.dataset.i;render();break;
+    case'sl-prev':S.slideIdx--;render();break;
+    case'sl-next':S.slideIdx++;render();break;
+    case'sl-full':{const st=$('#stage');try{if(document.fullscreenElement)await document.exitFullscreen();else await st.requestFullscreen()}catch{toast('Layar penuh tidak tersedia di tampilan ini.')}break}
+    case'sl-add':formSlide();break;
+    case'sl-edit':formSlide(find('slide'));break;
+    case'sl-up':case'sl-down':{
+      const L=slides(),i=L.findIndex(x=>x.id===id),j=i+(act==='sl-up'?-1:1);if(i<0||j<0||j>=L.length)break;
+      const a=L[i],b=L[j];
+      if(await put('slide/'+a.id,{urut:b.urut,...meta()},true)&&await put('slide/'+b.id,{urut:a.urut,...meta()},true))S.slideIdx=j;
+      break}
+    case'lib-add':formLib();break;
+    case'lib-edit':formLib(find('pustaka'));break;
+    case'lib-cat':S.libCat=el.dataset.c;render();break;
+    case'del':{
+      if(!canEdit())break;
+      if(el.dataset.arm){
+        const col=el.dataset.col;
+        try{await S.db.doc(col+'/'+id).delete();toast('Data dihapus.');if(col==='slide')S.slideIdx=Math.max(0,S.slideIdx-1)}catch(er){toast(errMsg(er),'bad')}
+      }else{
+        el.dataset.arm='1';el.dataset.old=el.textContent;el.textContent='Klik lagi untuk hapus';
+        setTimeout(()=>{if(el.isConnected&&el.dataset.arm){delete el.dataset.arm;el.textContent=el.dataset.old}},3500);
+      }
+      break}
+  }
+});
+
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('form[data-form]');if(!f)return;
+  e.preventDefault();
+  const kind=f.dataset.form,btn=f.querySelector('button[type=submit]'),err=f.querySelector('#ferr');
+  const fail=m=>{if(err)err.textContent=m;else toast(m,'bad')};
+  if(btn)btn.disabled=true;
+  try{
+    const d=Object.fromEntries(new FormData(f));let ok=false;
+    if(kind==='login'){const m=await doLogin(d.nip,d.pw);if(m){fail(m)}else{closeModal();toast('Masuk sebagai '+S.me.nama+'.');render();}if(btn)btn.disabled=false;return}
+    if(!S.db){fail('Penyimpanan belum tersedia.');return}
+    if(kind==='prestasi'){ok=await savePrestasi(f);if(ok)S.hof={y:+d.tahun,q:+d.tw}}
+    else if(kind==='ak')ok=await saveAK(f);
+    else if(kind==='timeline'){
+      const m=BLN3.map((_,i)=>d['m'+(i+1)]?i+1:0).filter(Boolean);
+      if(!m.length){fail('Pilih minimal satu bulan.');if(btn)btn.disabled=false;return}
+      const old=S.data.timeline.find(x=>x.id===f.dataset.id);const id=f.dataset.id||S.db.collection('timeline').doc().id;const {id:_i,contoh:_c,...rest}=old||{};
+      ok=await put('timeline/'+id,{...rest,tahun:+d.tahun,kelompok:d.kelompok.trim(),nama:d.nama.trim(),bulan:m,jenis:d.jenis||jenisOtomatis(m),catatan:d.catatan.trim(),urut:old?old.urut:nextUrut(S.data.timeline),...meta()});
+      if(ok)S.tl.y=+d.tahun;
+    }
+    else if(kind==='akset'){
+      const p=[...new Set(d.periode.split(/[,\s]+/).map(Number).filter(n=>n>=1&&n<=12&&Number.isInteger(n)))].sort((a,b)=>a-b);
+      if(!p.length){fail('Isi bulan 1 sampai 12, pisahkan dengan koma.');if(btn)btn.disabled=false;return}
+      ok=await put('config/ak',{periode:p,masaMin:+d.masaMin,...meta()});
+    }
+    else if(kind==='kjkcols'){
+      const k=[...f.querySelectorAll('.row2')].map(r=>({k:r.dataset.k,l:r.querySelector('input').value.trim()})).filter(c=>c.l);
+      if(!k.length){fail('Sisakan minimal satu kolom.');if(btn)btn.disabled=false;return}
+      ok=await put('config/kjk',{kolom:k,...meta()});
+    }
+    else if(kind==='paste'){
+      const C=cols();let lines=d.txt.split(/\r?\n/).filter(l=>l.trim());if(d.skip)lines=lines.slice(1);
+      if(!lines.length){fail('Tidak ada baris untuk ditambahkan.');if(btn)btn.disabled=false;return}
+      if(lines.length>500){fail('Maksimal 500 baris sekali tempel.');if(btn)btn.disabled=false;return}
+      let n=0,u=nextUrut(S.data.kjk);
+      for(const l of lines){
+        const cells=l.split('\t'),v={};C.forEach((c,i)=>{v[c.k]=(cells[i]||'').trim()});
+        const ref=S.db.collection('kjk').doc();
+        if(!await put('kjk/'+ref.id,{urut:u++,v,...meta()}))break;n++;
+      }
+      ok=n===lines.length;toast(n+' baris ditambahkan.');if(n)ok=true;
+    }
+    else if(kind==='pegup'){
+      const file=f.querySelector('#pgf').files[0];let rows;
+      try{rows=file?await readSheet(file):d.txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split('\t'))}catch{fail('File tidak dapat dibaca. Simpan ulang sebagai .xlsx atau .csv.');if(btn)btn.disabled=false;return}
+      if(d.skip)rows=rows.slice(1);
+      rows=rows.map(r=>PCOL.map((_,i)=>String(r[i]??'').trim())).filter(r=>r[0]);
+      if(!rows.length){fail('Tidak ada baris yang berisi nama.');if(btn)btn.disabled=false;return}
+      if(rows.length>600){fail('Maksimal 600 baris sekali unggah.');if(btn)btn.disabled=false;return}
+      const keep=new Set();let u=nextUrut(S.data.daftar),ok2=true;
+      const jobs=rows.map(r=>{const id='p'+(r[1].replace(/[^0-9A-Za-z]/g,'')||r[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60));keep.add(id);const old=S.data.daftar.find(x=>x.id===id),o={};PCOL.forEach((c,i)=>{o[c[0]]=r[i]});return[id,{...o,urut:old?old.urut:u++,...meta()}]});
+      for(let i=0;i<jobs.length&&ok2;i+=5)ok2=(await Promise.all(jobs.slice(i,i+5).map(j=>put('daftar/'+j[0],j[1])))).every(Boolean);
+      if(ok2&&d.rep)for(const x of S.data.daftar)if(!keep.has(x.id))try{await S.db.doc('daftar/'+x.id).delete()}catch{}
+      ok=ok2;
+    }
+    else if(kind==='kipimp'){
+      const file=f.querySelector('#kif').files[0],stop=m=>{fail(m);if(btn)btn.disabled=false};let rows;
+      try{rows=file?await readSheet(file):d.txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split('\t'))}catch{return stop('File tidak dapat dibaca.')}
+      const H=(rows[0]||[]).map(x=>String(x).toLowerCase()),ix=(k,no)=>H.findIndex((h,i)=>i!==no&&h.includes(k));
+      const cN=ix('nama'),cY=ix('tahun'),cJ=ix('jenis'),cQ=ix('triwulan',cJ),cF=H.findIndex((h,i)=>i!==cJ&&i!==cN&&/berkas|file|lampir|unggah|arsip/.test(h)),cT=Math.max(ix('timestamp'),ix('cap waktu'));
+      if(cN<0||cJ<0||cY<0||cF<0)return stop('Judul kolom tidak lengkap. Pastikan baris pertama berisi judul kolom Form.');
+      const nz=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''),P=S.data.daftar.filter(p=>p.nama),skip=[],jobs=[];
+      rows.slice(1).forEach(r=>{
+        const v=nz(r[cN]);if(!v)return;
+        const p=P.find(p=>nz(p.nama)===v)||P.find(p=>p.nip&&v.includes(nz(p.nip)))||P.find(p=>v.startsWith(nz(p.nama)));
+        const t=String(r[cJ]).toLowerCase(),j=t.includes('penetapan')?'pen':t.includes('evaluasi')?'eva':t.includes('ckp')?'ckp':'';
+        const y=+((String(r[cY]).match(/\d{4}/)||[])[0]),qm=cQ>=0?String(r[cQ]).toUpperCase().match(/\b(IV|III|II|I|[1-4])\b/):null,q=j==='ckp'&&qm?({I:1,II:2,III:3,IV:4}[qm[1]]||+qm[1]):0;
+        if(!p||!j||!y||(j==='ckp'&&!q)){skip.push(String(r[cN]).trim()||'(kosong)');return}
+        const url=(String(r[cF]).match(/https:\/\/[^\s,]+/)||[''])[0],dt=cT>=0?new Date(r[cT]):null;
+        jobs.push(['kipapp/'+y+'-'+q+'-'+p.id+'-'+j,{y,q,pid:p.id,nama:p.nama,nip:p.nip||'',j,fid:'',fn:'',url,t:(dt&&!isNaN(dt)?dt:new Date()).toISOString()}]);
+      });
+      let ok2=true;for(let i=0;i<jobs.length&&ok2;i+=5)ok2=(await Promise.all(jobs.slice(i,i+5).map(j=>put(j[0],j[1])))).every(Boolean);
+      ok=ok2;toast(jobs.length+' arsip diimpor'+(skip.length?'. Dilewati '+skip.length+' baris (nama atau jenis tidak cocok): '+[...new Set(skip)].slice(0,3).join(', '):'.'),skip.length?'bad':'');
+    }
+    else if(kind==='kipset'){
+      const t=d.folder.trim(),fm=(d.form||'').trim();if(fm&&!okUrl(fm)||t&&!okUrl(t)){fail('Tautan harus diawali https://');if(btn)btn.disabled=false;return}
+      ok=await put('config/kipapp',{folder:t,form:fm,...meta()});
+    }
+    else if(kind==='kip'){
+      const p=S.data.daftar.find(x=>x.id===d.pid),url=(d.url||'').trim();
+      const stop=m=>{fail(m);if(btn)btn.disabled=false};
+      if(!p)return stop('Pilih nama Anda.');
+      if(!url)return stop('Tempel tautan arsip Kipapp.');
+      if(!okUrl(url))return stop('Tautan harus diawali https://');
+      const qq=d.j==='ckp'?+d.q:0;ok=await put('kipapp/'+d.y+'-'+qq+'-'+p.id+'-'+d.j,{y:+d.y,q:qq,pid:p.id,nama:p.nama,nip:p.nip||'',j:d.j,fid:'',fn:'',url,st:'menunggu',t:new Date().toISOString()});
+      if(ok){S.kip.y=d.j==='eva'?+d.y+1:+d.y;S.kip.v=qq;f.reset();kipSync(f);if(btn)btn.disabled=false;toast('Tautan diterima. Menunggu verifikasi tim SDM dan Hukum.');render();return}
+    }
+    else if(kind==='slide'){
+      const t=d.tautan.trim();if(t&&!okUrl(t)){fail('Tautan harus diawali https://');if(btn)btn.disabled=false;return}
+      const old=S.data.slide.find(x=>x.id===f.dataset.id);const id=f.dataset.id||S.db.collection('slide').doc().id;const {id:_i,contoh:_c,...rest}=old||{};
+      ok=await put('slide/'+id,{...rest,urut:old?old.urut:nextUrut(S.data.slide),kategori:d.kategori.trim(),judul:d.judul.trim(),isi:d.isi,tautan:t,...meta()});
+      if(ok&&!old)S.slideIdx=slides().length;
+    }
+    else if(kind==='lib'){
+      let u=d.url.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;
+      if(!okUrl(u)){fail('Tautan harus diawali https://');if(btn)btn.disabled=false;return}
+      const old=S.data.pustaka.find(x=>x.id===f.dataset.id);const id=f.dataset.id||S.db.collection('pustaka').doc().id;const {id:_i,contoh:_c,...rest}=old||{};
+      ok=await put('pustaka/'+id,{...rest,judul:d.judul.trim(),url:u,kategori:d.kategori.trim()||'Lainnya',deskripsi:d.deskripsi.trim(),...meta()});
+    }
+    else if(kind==='akun'){
+      const nip=d.nip.replace(/\s+/g,'');
+      if(!/^[0-9A-Za-z._-]{3,30}$/.test(nip)){fail('NIP hanya boleh berisi angka atau huruf, 3 sampai 30 karakter.');if(btn)btn.disabled=false;return}
+      ok=await put('akun/'+nip,{nama:d.nama.trim(),role:d.role,...meta()});
+      if(ok){toast('Akun ditambahkan.');setTimeout(viewAkunModal,150);if(btn)btn.disabled=false;return}
+    }
+    if(ok){closeModal();if(kind!=='paste'&&kind!=='kipimp')toast('Tersimpan.');render()}
+    else if(btn)btn.disabled=false;
+  }catch(ex){toast(errMsg(ex),'bad');if(btn)btn.disabled=false}
+});
+
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='hofy'){S.hof.y=+t.value;render();return}
+  if(t.id==='tly'){S.tl.y=+t.value;render();return}
+  if(t.id==='tlm'){S.tl.m=+t.value;render();return}
+  if(t.name==='j'&&t.form&&t.form.id==='kipf'){kipSync(t.form);return}
+  if(t.id==='kipy'){S.kip.y=+t.value;render();return}
+  if(t.dataset&&t.dataset.col==='daftar'&&canEdit()){const r=S.data.daftar.find(x=>x.id===t.dataset.row);if(r&&String(r[t.dataset.key]??'')===t.value)return;await put('daftar/'+t.dataset.row,{[t.dataset.key]:t.value,...meta()},true);return}
+  if(t.id==='pf'&&t.files&&t.files[0]){const p=$('#pprev');if(p){p.src=URL.createObjectURL(t.files[0]);p.hidden=false}return}
+  if(t.classList&&t.classList.contains('cell')&&canEdit()){
+    const row=t.dataset.row,key=t.dataset.key;
+    const r=S.data.kjk.find(x=>x.id===row);
+    if(r&&String((r.v||{})[key]??'')===t.value)return;
+    await put('kjk/'+row,{v:{[key]:t.value},...meta()},true);
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='akq'){S.akQ=t.value;render()}
+  else if(t.id==='kjkq'){S.kjkQ=t.value;render()}
+  else if(t.id==='libq'){S.libQ=t.value;render()}
+  else if(t.id==='pegq'){S.pegQ=t.value;render()}
+  else if(t.form&&t.form.dataset.form==='ak')akPreview(t.form);
+});
+document.addEventListener('focusout',e=>{
+  if(e.target.classList&&e.target.classList.contains('cell')&&S.pending){setTimeout(()=>{if(!(document.activeElement&&document.activeElement.classList.contains('cell'))){S.pending=false;render()}},0)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#modal').hidden){closeModal();return}
+  if(S.tab!=='slide'||!$('#modal').hidden)return;
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+  const n=S.data.slide.length;
+  if(e.key==='ArrowRight'&&S.slideIdx<n-1){S.slideIdx++;render()}
+  else if(e.key==='ArrowLeft'&&S.slideIdx>0){S.slideIdx--;render()}
+});
+window.addEventListener('hashchange',()=>{applyHash();render()});
+document.addEventListener('fullscreenchange',()=>{});
+
+/* ---------- mulai ---------- */
+(async function boot(){
+  loadSession();applyHash();render();
+  try{S.db=await use('db')}catch{S.db=null}
+  try{S.assets=await use('assets')}catch{S.assets=null}
+  try{const u=await use('user');if(u){const w=await u.can('data.write');S.canWrite=w!==false}}catch{}
+  S.booted=true;
+  if(!S.db){render();return}
+  KEYS.forEach(sub);subCfg();render();
+})();
+})();
+</script>
+
+</body></html>
